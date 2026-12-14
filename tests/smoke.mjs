@@ -11,7 +11,7 @@ new Script(source);
 for (const id of ['game', 'menu', 'upgrade', 'pause-screen', 'over', 'start', 'again', 'pause', 'resume']) {
   assert.ok(html.includes('id="' + id + '"'), 'required UI element: ' + id);
 }
-for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'drones', 'droneClock', 'damageScale', 'shields', 'ORBITAL DRONE', 'AEGIS SHIELD', 'showUpgrades', 'damagePlayer', 'localStorage', 'pointerdown', 'keydown']) {
+for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'drones', 'droneClock', 'damageScale', 'shields', 'spread', 'explosive', 'FAN ARRAY', 'NOVA ROUNDS', 'ORBITAL DRONE', 'AEGIS SHIELD', 'showUpgrades', 'damagePlayer', 'localStorage', 'pointerdown', 'keydown']) {
   assert.ok(source.includes(feature), 'required gameplay feature: ' + feature);
 }
 assert.ok(source.includes("wave%15===0?'colossus'"), 'Colossus boss pattern exists');
@@ -20,4 +20,8 @@ assert.ok(source.includes("Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r"),
 assert.ok(source.includes("if(absorbed)upgrades.shields--;else hp-=amount"), 'shield charge absorbs a hit');
 assert.ok(source.includes("Math.min(3,upgrades.drones+1)"), 'drone count is capped');
 assert.ok(source.includes("Math.min(3,upgrades.shields+1)"), 'shield charges are capped');
+assert.ok(source.includes("count=upgrades.spread>=2?5:upgrades.spread===1?3:1"), 'spread upgrade fires 3 or 5 projectiles');
+assert.ok(source.includes('const radius=34+b.explosive*13'), 'explosive rounds have scalable area damage');
+assert.ok(source.includes('Math.min(2,upgrades.spread+1)'), 'spread upgrade is capped at two levels');
+assert.ok(source.includes('Math.min(3,upgrades.explosive+1)'), 'explosive upgrade is capped at three levels');
 console.log('Neon Rift smoke test passed.');
