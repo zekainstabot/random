@@ -17,7 +17,7 @@ for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets'
 assert.ok(source.includes("wave%15===0?'colossus'"), 'Colossus boss pattern exists');
 assert.ok(source.includes("wave%10===0?'warden'"), 'Prism Warden boss pattern exists');
 assert.ok(source.includes("Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r"), 'hostile projectiles can hit the player');
-assert.ok(source.includes("if(upgrades.shields>0)upgrades.shields--"), 'shield charge absorbs a hit');
+assert.ok(source.includes("if(absorbed)upgrades.shields--;else hp-=amount"), 'shield charge absorbs a hit');
 assert.ok(source.includes("Math.min(3,upgrades.drones+1)"), 'drone count is capped');
 assert.ok(source.includes("Math.min(3,upgrades.shields+1)"), 'shield charges are capped');
 console.log('Neon Rift smoke test passed.');
