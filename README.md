@@ -17,7 +17,7 @@ Open the GitHub Pages site after the first successful deployment:
 
 ## Features
 
-- Three enemy archetypes with escalating waves.
+- Three standard enemy archetypes plus a Rift Guardian boss every five waves.
 - Automatic targeting and projectile combat.
 - Six upgrade paths: damage, fire rate, movement, shard magnet, hull repair and piercing shots.
 - XP shards, evolving difficulty, score and locally saved best score.
@@ -40,4 +40,4 @@ Run the lightweight source smoke test with:
 node tests/smoke.mjs
 ```
 
-GitHub Actions runs the smoke test and deploys the site to GitHub Pages on pushes to `main`.
+GitHub Actions runs the source smoke test on pushes and pull requests. A Pages deployment is not enabled because the connected GitHub integration cannot create the repository Pages site.
