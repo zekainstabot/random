@@ -11,7 +11,10 @@ new Script(source);
 for (const id of ['game', 'menu', 'upgrade', 'pause-screen', 'over', 'start', 'again', 'pause', 'resume']) {
   assert.ok(html.includes('id="' + id + '"'), 'required UI element: ' + id);
 }
-for (const feature of ['spawnEnemy', 'spawnBoss', 'showUpgrades', 'damagePlayer', 'localStorage', 'pointerdown', 'keydown']) {
+for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'showUpgrades', 'damagePlayer', 'localStorage', 'pointerdown', 'keydown']) {
   assert.ok(source.includes(feature), 'required gameplay feature: ' + feature);
 }
+assert.ok(source.includes("wave%15===0?'colossus'"), 'Colossus boss pattern exists');
+assert.ok(source.includes("wave%10===0?'warden'"), 'Prism Warden boss pattern exists');
+assert.ok(source.includes("Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r"), 'hostile projectiles can hit the player');
 console.log('Neon Rift smoke test passed.');
