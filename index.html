@@ -60,6 +60,7 @@ h1 em{font-style:normal;color:var(--cyan)}
    <div class="stat"><small>Score</small><b id="score">000000</b></div>
    <div class="stat"><small>Wave</small><b id="wave">01</b></div>
    <div class="stat"><small>Hull</small><b id="hp">100%</b></div>
+   <div class="stat"><small>Shield</small><b id="shield">0</b></div>
    <button id="pause" aria-label="Pause">Ⅱ</button>
   </div>
  </div>
@@ -98,10 +99,10 @@ h1 em{font-style:normal;color:var(--cyan)}
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
+const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),shield:$('shield'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
 let W=0,H=0,DPR=1,last=0,mode='menu',time=0,score=0,wave=1,hp=100,xp=0,level=1,need=8,shake=0,flash=0;
-let player,bullets=[],hostileBullets=[],foes=[],orbs=[],particles=[],stars=[],keys={},pointer={x:0,y:0,active:false},spawnClock=0,fireClock=0,invuln=0,toastClock=0,bossWaveSpawned=0;
-let upgrades={damage:1,rate:1,speed:1,magnet:1,health:0,pierce:0};
+let player,bullets=[],hostileBullets=[],foes=[],orbs=[],particles=[],stars=[],keys={},pointer={x:0,y:0,active:false},spawnClock=0,fireClock=0,droneClock=0,invuln=0,toastClock=0,bossWaveSpawned=0;
+let upgrades={damage:1,rate:1,speed:1,magnet:1,health:0,pierce:0,drones:0,shields:0};
 const bestKey='neonrift-best-v1';
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>Math.floor(n).toString().padStart(6,'0');
@@ -109,8 +110,8 @@ function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
 addEventListener('resize',resize,{passive:true});resize();
 function best(){return Number(localStorage.getItem(bestKey)||0)}
 function toast(s){ui.toast.textContent=s;ui.toast.classList.add('show');toastClock=1.5}
-function updateHud(){ui.score.textContent=fmt(score);ui.wave.textContent=String(wave).padStart(2,'0');ui.hp.textContent=Math.ceil(hp)+'%';ui.level.textContent='LV '+level;ui.xp.style.width=(xp/need*100)+'%'}
-function reset(){score=0;wave=1;hp=100;xp=0;level=1;need=8;time=0;shake=0;flash=0;spawnClock=.5;fireClock=0;invuln=0;bossWaveSpawned=0;bullets=[];hostileBullets=[];foes=[];orbs=[];particles=[];upgrades={damage:1,rate:1,speed:1,magnet:1,health:0,pierce:0};player={x:W/2,y:H*.68,vx:0,vy:0,r:13,trail:[]};updateHud()}
+function updateHud(){ui.score.textContent=fmt(score);ui.wave.textContent=String(wave).padStart(2,'0');ui.hp.textContent=Math.ceil(hp)+'%';ui.shield.textContent=upgrades.shields;ui.level.textContent='LV '+level;ui.xp.style.width=(xp/need*100)+'%'}
+function reset(){score=0;wave=1;hp=100;xp=0;level=1;need=8;time=0;shake=0;flash=0;spawnClock=.5;fireClock=0;droneClock=.35;invuln=0;bossWaveSpawned=0;bullets=[];hostileBullets=[];foes=[];orbs=[];particles=[];upgrades={damage:1,rate:1,speed:1,magnet:1,health:0,pierce:0,drones:0,shields:0};player={x:W/2,y:H*.68,vx:0,vy:0,r:13,trail:[]};updateHud()}
 function start(){reset();mode='playing';ui.menu.classList.add('hidden');ui.over.classList.add('hidden');ui.pause.classList.add('hidden');ui.upgrade.classList.add('hidden');$('hint').innerHTML='MOVE · AUTO FIRE<br>Collect energy shards to evolve';last=performance.now();requestAnimationFrame(loop)}
 function pause(){if(mode!=='playing')return;mode='paused';ui.pause.classList.remove('hidden')}
 function resume(){if(mode!=='paused')return;mode='playing';ui.pause.classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
@@ -128,10 +129,12 @@ const upgradePool=[
  {id:'speed',ico:'➤',name:'AFTERBURNER',desc:'Move speed +15%',apply:()=>upgrades.speed*=1.15},
  {id:'magnet',ico:'◎',name:'GRAVITY WELL',desc:'Shard pull range +45%',apply:()=>upgrades.magnet*=1.45},
  {id:'health',ico:'✚',name:'REPAIR MATRIX',desc:'Restore 30% hull',apply:()=>hp=Math.min(100,hp+30)},
- {id:'pierce',ico:'⟡',name:'PHASE ROUNDS',desc:'Shots pierce +1 enemy',apply:()=>upgrades.pierce++}
+ {id:'pierce',ico:'⟡',name:'PHASE ROUNDS',desc:'Shots pierce +1 enemy',apply:()=>upgrades.pierce++},
+ {id:'drone',ico:'✧',name:'ORBITAL DRONE',desc:'Add an orbiting auto-fire drone',apply:()=>upgrades.drones=Math.min(3,upgrades.drones+1)},
+ {id:'shield',ico:'⬡',name:'AEGIS SHIELD',desc:'Gain one hit-absorbing shield charge',apply:()=>upgrades.shields=Math.min(3,upgrades.shields+1)}
 ];
 function showUpgrades(){ui.upgrade.classList.remove('hidden');const list=$('upgrade-list');list.innerHTML='';const choices=[...upgradePool].sort(()=>Math.random()-.5).slice(0,3);for(const u of choices){const b=document.createElement('button');b.className='upgrade';b.innerHTML='<span class="ico">'+u.ico+'</span><b>'+u.name+'</b><small>'+u.desc+'</small>';b.addEventListener('click',()=>{u.apply();ui.upgrade.classList.add('hidden');mode='playing';toast(u.name+' ACQUIRED');updateHud();last=performance.now();requestAnimationFrame(loop)},{once:true});list.appendChild(b)}}
-function damagePlayer(amount){if(invuln>0)return;hp-=amount;invuln=.7;shake=9;flash=.25;burst(player.x,player.y,'#ff477d',15,130);if(hp<=0){hp=0;updateHud();end()}else updateHud()}
+function damagePlayer(amount){if(invuln>0)return;const absorbed=upgrades.shields>0;if(absorbed)upgrades.shields--;else hp-=amount;invuln=.7;shake=absorbed?4:9;flash=absorbed?.08:.25;burst(player.x,player.y,absorbed?'#62f5ff':'#ff477d',absorbed?10:15,absorbed?85:130);if(hp<=0){hp=0;updateHud();end()}else updateHud()}
 function update(dt){time+=dt;if(toastClock>0){toastClock-=dt;if(toastClock<=0)ui.toast.classList.remove('show')}if(shake>0)shake=Math.max(0,shake-dt*28);if(flash>0)flash-=dt;if(invuln>0)invuln-=dt;
  const waveNow=1+Math.floor(time/24);if(waveNow>wave){wave=waveNow;toast('WAVE '+String(wave).padStart(2,'0')+' INCOMING');}
  let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
@@ -141,9 +144,10 @@ function update(dt){time+=dt;if(toastClock>0){toastClock-=dt;if(toastClock<=0)ui
  player.trail.push({x:player.x,y:player.y});if(player.trail.length>8)player.trail.shift();
  spawnClock-=dt;if(spawnClock<=0){spawnEnemy();spawnClock=Math.max(.22,1.05-wave*.045)*rand(.72,1.15)}
  fireClock-=dt;if(fireClock<=0){fire();fireClock=.36/upgrades.rate}
+ if(upgrades.drones>0){droneClock-=dt;if(droneClock<=0){for(let d=0;d<upgrades.drones;d++){const angle=time*2.4+d*Math.PI*2/upgrades.drones,dx=Math.cos(angle)*34,dy=Math.sin(angle)*34,origin={x:player.x+dx,y:player.y+dy};let target=null,md=Infinity;for(const e of foes){const q=Math.hypot(e.x-origin.x,e.y-origin.y);if(q<md){md=q;target=e}}if(target){const a=Math.atan2(target.y-origin.y,target.x-origin.x);bullets.push({x:origin.x,y:origin.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,r:3.2,life:1.2,pierce:0,damageScale:.7})}}droneClock=.72}}
  for(let i=foes.length-1;i>=0;i--){const e=foes[i],a=Math.atan2(player.y-e.y,player.x-e.x),wiggle=e.type==='stinger'?Math.sin(time*5+e.phase)*.55:e.type==='boss'&&e.bossKind==='warden'?Math.sin(time*2.8+e.phase)*.85:0;e.x+=(Math.cos(a+wiggle)*e.s)*dt;e.y+=(Math.sin(a+wiggle)*e.s)*dt;if(e.type==='boss'){e.attackClock-=dt;if(e.attackClock<=0){bossVolley(e);e.attackClock=e.bossKind==='colossus'?2.15:e.bossKind==='warden'?1.65:1.25}}if(dist(e,player)<e.r+player.r){damagePlayer(e.type==='boss'?25:e.type==='brute'?18:e.type==='stinger'?12:8);e.hp=0}if(e.hp<=0){if(e.hp===0&&dist(e,player)>=e.r+player.r){collect(e)}foes.splice(i,1)}}
  for(let i=hostileBullets.length-1;i>=0;i--){const b=hostileBullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r){damagePlayer(b.damage);hostileBullets.splice(i,1)}else if(b.life<=0||b.x<-40||b.x>W+40||b.y<-40||b.y>H+40)hostileBullets.splice(i,1)}
- for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let remove=b.life<=0||b.x<-30||b.x>W+30||b.y<-30||b.y>H+30;for(let j=foes.length-1;j>=0&&!remove;j--){const e=foes[j];if(Math.hypot(b.x-e.x,b.y-e.y)<b.r+e.r){e.hp-=upgrades.damage;if(e.hp<=0){collect(e);foes.splice(j,1)}if(b.pierce>0)b.pierce--;else remove=true}}if(remove)bullets.splice(i,1)}
+ for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let remove=b.life<=0||b.x<-30||b.x>W+30||b.y<-30||b.y>H+30;for(let j=foes.length-1;j>=0&&!remove;j--){const e=foes[j];if(Math.hypot(b.x-e.x,b.y-e.y)<b.r+e.r){e.hp-=upgrades.damage*(b.damageScale||1);if(e.hp<=0){collect(e);foes.splice(j,1)}if(b.pierce>0)b.pierce--;else remove=true}}if(remove)bullets.splice(i,1)}
  for(let i=orbs.length-1;i>=0;i--){const o=orbs[i],d=dist(o,player),range=100*upgrades.magnet;if(d<range){const a=Math.atan2(player.y-o.y,player.x-o.x),pull=160+Math.max(0,range-d)*3;o.vx+=Math.cos(a)*pull*dt;o.vy+=Math.sin(a)*pull*dt}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.pow(.15,dt);o.vy*=Math.pow(.15,dt);o.life-=dt;if(d<player.r+o.r+5){gain(o.value);orbs.splice(i,1)}else if(o.life<=0)orbs.splice(i,1)}
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.3,dt);p.vy*=Math.pow(.3,dt);p.life-=dt;if(p.life<=0)particles.splice(i,1)}
  score+=dt*wave*.65;updateHud();
@@ -154,9 +158,10 @@ function draw(){ctx.save();if(shake)ctx.translate(rand(-shake,shake),rand(-shake
  for(const s of stars){ctx.globalAlpha=.25+s.z*.6;ctx.fillStyle='#b9eaff';ctx.beginPath();ctx.arc(s.x,s.y, s.z*1.25,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  for(const o of orbs){ctx.shadowBlur=14;ctx.shadowColor='#65f5ff';ctx.fillStyle='#8cffff';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#d5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(o.x,o.y,o.r+3+Math.sin(time*8+o.x)*2,0,Math.PI*2);ctx.stroke()}
  for(const b of hostileBullets){ctx.shadowBlur=14;ctx.shadowColor=b.c;ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill()}for(const b of bullets){ctx.shadowBlur=16;ctx.shadowColor='#72f8ff';ctx.fillStyle='#e3ffff';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;
+ if(player&&upgrades.drones>0){for(let d=0;d<upgrades.drones;d++){const a=time*2.4+d*Math.PI*2/upgrades.drones,x=player.x+Math.cos(a)*34,y=player.y+Math.sin(a)*34;ctx.save();ctx.shadowBlur=16;ctx.shadowColor='#9a78ff';ctx.fillStyle='#d9caff';ctx.strokeStyle='#9a78ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()}}
  for(const e of foes){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(time*(e.type==='stinger'?3:1));ctx.shadowBlur=18;ctx.shadowColor=e.c;ctx.strokeStyle=e.c;ctx.fillStyle=e.type==='brute'?'#251d49':'#191b35';ctx.lineWidth=2;ctx.beginPath();if(e.type==='boss'){for(let k=0;k<12;k++){const a=k*Math.PI/6,px=Math.cos(a)*e.r*(k%2?.82:1),py=Math.sin(a)*e.r*(k%2?.82:1);if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}}else if(e.type==='drone'){ctx.moveTo(0,-e.r);ctx.lineTo(e.r,e.r*.7);ctx.lineTo(-e.r,e.r*.7)}else if(e.type==='stinger'){ctx.moveTo(0,-e.r*1.3);ctx.lineTo(e.r,e.r);ctx.lineTo(-e.r,e.r)}else{for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.lineTo(Math.cos(a)*e.r,Math.sin(a)*e.r)}}ctx.closePath();ctx.fill();ctx.stroke();if(e.type==='boss'){ctx.shadowBlur=10;ctx.fillStyle='#fff0fa';ctx.beginPath();ctx.arc(0,0,8+Math.sin(time*5)*2,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;if(e.hp<e.max||e.type==='boss'){ctx.fillStyle='#ffffff30';ctx.fillRect(-e.r,-e.r-8,e.r*2,3);ctx.fillStyle=e.c;ctx.fillRect(-e.r,-e.r-8,e.r*2*e.hp/e.max,3)}ctx.restore()}
  for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.c;ctx.shadowBlur=8;ctx.shadowColor=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;
- if(player){for(let i=0;i<player.trail.length;i++){const t=player.trail[i];ctx.globalAlpha=i/player.trail.length*.22;ctx.fillStyle='#62f5ff';ctx.beginPath();ctx.arc(t.x,t.y,player.r*(i/player.trail.length)*.8,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.atan2(player.vy,player.vx)+Math.PI/2||0);ctx.shadowBlur=22;ctx.shadowColor='#62f5ff';ctx.fillStyle='#c9ffff';ctx.strokeStyle='#62f5ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(12,13);ctx.lineTo(0,8);ctx.lineTo(-12,13);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8a72ff';ctx.beginPath();ctx.moveTo(-5,12);ctx.lineTo(0,rand(18,25));ctx.lineTo(5,12);ctx.fill();ctx.restore();if(invuln>0){ctx.strokeStyle='#ff6caa';ctx.globalAlpha=.4+Math.sin(time*25)*.3;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,23,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}}
+ if(player){for(let i=0;i<player.trail.length;i++){const t=player.trail[i];ctx.globalAlpha=i/player.trail.length*.22;ctx.fillStyle='#62f5ff';ctx.beginPath();ctx.arc(t.x,t.y,player.r*(i/player.trail.length)*.8,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.atan2(player.vy,player.vx)+Math.PI/2||0);ctx.shadowBlur=22;ctx.shadowColor='#62f5ff';ctx.fillStyle='#c9ffff';ctx.strokeStyle='#62f5ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(12,13);ctx.lineTo(0,8);ctx.lineTo(-12,13);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8a72ff';ctx.beginPath();ctx.moveTo(-5,12);ctx.lineTo(0,rand(18,25));ctx.lineTo(5,12);ctx.fill();ctx.restore();if(upgrades.shields>0){ctx.strokeStyle='#62f5ff';ctx.globalAlpha=.35+Math.sin(time*6)*.12;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,25,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}if(invuln>0){ctx.strokeStyle='#ff6caa';ctx.globalAlpha=.4+Math.sin(time*25)*.3;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,23,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}}
  if(flash>0){ctx.fillStyle='rgba(255,60,120,'+(flash*1.5)+')';ctx.fillRect(0,0,W,H)}
  ctx.restore()}
 function loop(now){if(mode!=='playing')return;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
