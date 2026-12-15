@@ -409,3 +409,19 @@ assert.ok(source.includes("side*(i-2)*.22"), "boss signature 8: alternating swee
 assert.ok(source.includes("i*Math.PI/6+.13"), "boss signature 9: twelve-point radial");
 assert.ok(source.includes("Math.PI*.5+i*.16"), "boss signature 10: twin pincer");
 assert.ok(source.includes("e.patternStep=(step+1)%10"), "boss signatures: deterministic rotation");
+
+
+// Weapon evolution and upgrade-selection regression checks.
+assert.ok(source.includes("thermalReactor:false,plagueBloom:false,railstorm:false"), "weapon evolution: all new run flags initialize");
+assert.ok(source.includes("id:'thermalReactor'") && source.includes("upgrades.freeze>=3&&upgrades.burn>=3"), "weapon evolution: Thermal Reactor requires cryo and burn investment");
+assert.ok(source.includes("directDamage*=1.22"), "weapon evolution: Thermal Reactor boosts direct impact damage");
+assert.ok(source.includes("id:'plagueBloom'") && source.includes("upgrades.venom>=3&&upgrades.leech>=2"), "weapon evolution: Plague Bloom requires poison and leech investment");
+assert.ok(source.includes("upgrades.evolved.plagueBloom?.65:0"), "weapon evolution: Plague Bloom extends poison duration");
+assert.ok(source.includes("upgrades.evolved.plagueBloom?.02:.012"), "weapon evolution: Plague Bloom improves leech conversion");
+assert.ok(source.includes("id:'railstorm'") && source.includes("upgrades.pierce>=3&&upgrades.ricochet>=2"), "weapon evolution: Railstorm requires pierce and ricochet investment");
+assert.ok(source.includes("bullets[i].pierce+=2;bullets[i].ricochets+=1"), "weapon evolution: Railstorm improves new projectiles");
+assert.ok(source.includes("function upgradeAvailable(u)"), "upgrade selection filters unavailable upgrades");
+assert.ok(source.includes("if(u.id==='health')return hp<85"), "upgrade selection avoids wasted repair picks");
+assert.ok(source.includes("if(u.id==='secondWind')return upgrades.secondWind===0"), "upgrade selection avoids an already-owned Second Wind");
+assert.ok(source.includes("const j=Math.floor(Math.random()*(i+1))"), "upgrade selection uses unbiased Fisher-Yates shuffle");
+assert.ok(source.includes("if(hp<40&&upgradeAvailable(upgradePool.find(u=>u.id==='health'))"), "upgrade selection prioritizes repair at critical hull");
