@@ -328,3 +328,13 @@ assert.ok(source.includes("if(e.bossKind==='warden'){ctx.rotate(Math.PI/4)"), 'P
 assert.ok(source.includes("impactRings.push({x:e.x,y:e.y,c:e.c,life:.62,max:.62"), 'boss phase transitions create a large energy pulse');
 assert.ok(source.includes("sigil:e.sigil,life:3.1,max:3.1"), 'boss defeat cinematic preserves the defeated sigil');
 assert.ok(source.includes("(fx.sigil||'RIFT')+' SIGIL · CORE COLLAPSED'"), 'boss defeat cinematic names the defeated sigil');
+
+
+// Ambient environment visual regression checks.
+assert.ok(source.includes('let ambientDust=[],impactRings=[],hazards=[]'), 'ambient dust has a dedicated bounded collection');
+assert.ok(source.includes('Math.min(54,Math.max(22,Math.floor(W*H/18000)))'), 'ambient dust count is capped for mobile performance');
+assert.ok(source.includes('mote.y-=mote.v*dt'), 'ambient dust drifts continuously');
+assert.ok(source.includes('mote.y=H+4;mote.x=Math.random()*W'), 'ambient dust recycles instead of accumulating');
+assert.ok(source.includes('Slow, low-cost nebula blooms add depth'), 'background includes subtle animated nebula blooms');
+assert.ok(source.includes("bloom.addColorStop(1,'#07091400')"), 'nebula gradients fade cleanly into the base space background');
+assert.ok(source.includes('for(const mote of ambientDust)'), 'ambient dust is rendered in the background layer');
