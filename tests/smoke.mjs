@@ -266,3 +266,8 @@ assert.ok(html.includes('max-height:calc(100dvh - 28px)'), 'menus remain scrolla
 assert.ok(source.includes('flameLen=(dashTimer>0?34:18)+Math.sin(time*32)*4'), 'ship thruster responds to movement and dash');
 assert.ok(source.includes('(34+wave*4.4)*sigilScale'), 'boss health growth is softened at later waves');
 assert.ok(source.includes('Math.max(.28,1.12-wave*.038)'), 'enemy spawn pacing has a less aggressive late-wave floor');
+
+assert.ok(html.includes('position:relative;overflow-x:hidden'), 'panels preserve vertical scrolling while clipping horizontal overflow');
+assert.ok(!html.includes('}}\\n@media(max-width:520px)'), 'responsive media query is separated by real CSS whitespace');
+assert.ok(source.includes('ctx.moveTo(b.x-b.vx/speed*15,b.y-b.vy/speed*15)'), 'hostile projectiles have directional trails');
+assert.ok(source.includes('ctx.moveTo(b.x-b.vx/speed*13,b.y-b.vy/speed*13)'), 'player projectiles have directional trails');
