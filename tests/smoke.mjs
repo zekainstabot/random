@@ -38,3 +38,13 @@ assert.ok(source.includes("spread>=2&&upgrades.explosive>=3"), 'Nova Fan require
 assert.ok(source.includes("chain>=3&&upgrades.spread>=2"), 'Storm Array requires max Arc Conductor and Fan Array');
 assert.ok(source.includes("drones>=3&&upgrades.explosive>=3"), 'Bombard Drones requires max drones and Nova Rounds');
 assert.ok(source.includes('spread:0,explosive:0,chain:0,evolved:'), 'all weapon levels and evolutions reset between runs');
+assert.ok(source.includes('function bossPhaseUpdate(e)'), 'boss phase transitions are implemented');
+assert.ok(source.includes('ratio<=.33?3:ratio<=.66?2:1'), 'bosses transition at health thresholds');
+assert.ok(source.includes("e.bossKind==='guardian'"), 'Guardian has phase-specific attacks');
+assert.ok(source.includes("e.bossKind==='warden'"), 'Warden has phase-specific attacks');
+assert.ok(source.includes("e.bossKind==='colossus'"), 'Colossus has phase-specific attacks');
+assert.ok(source.includes('e.warningClock=.68'), 'heavy boss attacks have a telegraph warning');
+assert.ok(source.includes('e.warningAngle'), 'boss telegraph tracks its attack direction');
+assert.ok(source.includes('function bossDefeat(e)'), 'boss defeat reward handler exists');
+assert.ok(source.includes('score+=500+wave*35'), 'boss defeat grants a scaling score bonus');
+assert.ok(source.includes("' DESTROYED · BONUS'"), 'boss defeat has a clear reward notification');
