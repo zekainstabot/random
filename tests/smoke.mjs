@@ -142,3 +142,14 @@ assert.ok(!html.includes('\\\\n <div class="boss-hud'), 'HUD has no visible esca
 assert.ok(source.includes("dashCooldown>0?dashCooldown.toFixed(1)+'s':'READY'"), 'dash cooldown is shown to the player');
 assert.ok(source.includes("const waveLeft=Math.max(0,24-(time%24))"), 'wave countdown is derived from the wave clock');
 
+
+assert.ok(source.includes("kind:'repair'"), "gameplay addition: kind:'repair'");
+assert.ok(source.includes("kind:'shield'"), "gameplay addition: kind:'shield'");
+assert.ok(source.includes("o.kind==='repair'"), "gameplay addition: o.kind==='repair'");
+assert.ok(source.includes("o.kind==='shield'"), "gameplay addition: o.kind==='shield'");
+assert.ok(source.includes("streakRewardMark"), "gameplay addition: streakRewardMark");
+assert.ok(source.includes("waveGrace=.7"), "gameplay addition: waveGrace=.7");
+assert.ok(source.includes("const elite=wave>=4"), "gameplay addition: const elite=wave>=4");
+assert.ok(source.includes("e.elite){metaData.credits+=3"), "gameplay addition: e.elite){metaData.credits+=3");
+assert.ok(source.includes("dashCooldown=Math.max(0,dashCooldown-.22)"), "gameplay addition: dashCooldown=Math.max(0,dashCooldown-.22)");
+assert.ok(source.includes("BOSS REWARD · SHIELD + DASH READY"), "gameplay addition: BOSS REWARD · SHIELD + DASH READY");
