@@ -291,3 +291,16 @@ assert.ok(source.includes("dist(e,ally)<105"), "enemy fairness regression: shiel
 assert.ok(source.includes("damagePlayer(e.type==='boss'?20:e.type==='brute'||e.type==='bulwark'?14:e.type==='stinger'?10:7)"), "enemy fairness regression: contact damage tuning");
 assert.ok(source.includes("q<4;q++)if(hostileBullets.length<72)"), "enemy fairness regression: boss projectile cap");
 assert.ok(source.includes("(e.type==='boss'||e.type==='sniper'||e.type==='charger')&&e.warningClock>0"), "enemy fairness regression: special enemy warning rays");
+
+
+// Enemy group tactics and boss pattern regression checks.
+assert.ok(source.includes("e.type==='hunter'?Math.sin(time*3.6+e.phase)*.72"), "enemy tactics regression: hunter strafe");
+assert.ok(source.includes("e.type==='swarmlet'){let sx=0,sy=0,n=0"), "enemy tactics regression: swarmlet flocking");
+assert.ok(source.includes("e.bossKind==='colossus')moveAngle+=Math.PI*.5*Math.sin(time*1.35+e.phase)"), "enemy tactics regression: colossus orbit");
+assert.ok(source.includes("if(guardTarget&&guardDist>72)"), "enemy tactics regression: shielder escort");
+assert.ok(source.includes("e.attackClock<=.82&&e.warningClock<=0"), "enemy tactics regression: earlier boss telegraph");
+assert.ok(source.includes("e.warningClock=.82;e.warningAngle=Math.atan2(player.y-e.y,player.x-e.x);e.attackClock=Math.min(e.attackClock,.82)"), "enemy tactics regression: boss phase telegraph");
+assert.ok(source.includes("phase===3?1.12:.9"), "enemy tactics regression: guardian wide final fan");
+assert.ok(source.includes("phase===1?10:phase===2?14:18"), "enemy tactics regression: colossus phase radial");
+assert.ok(source.includes("if(e.phase>=2&&foes.length<26)spawnEnemy()"), "enemy tactics regression: bounded swarm reinforcement");
+assert.ok(source.includes("e.phase===3?2.5:2"), "enemy tactics regression: inferno final phase scaling");
