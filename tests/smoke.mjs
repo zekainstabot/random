@@ -295,7 +295,7 @@ assert.ok(source.includes("(e.type==='boss'||e.type==='sniper'||e.type==='charge
 
 // Enemy group tactics and boss pattern regression checks.
 assert.ok(source.includes("e.type==='hunter'?Math.sin(time*3.6+e.phase)*.72"), "enemy tactics regression: hunter strafe");
-assert.ok(source.includes("e.type==='swarmlet'){let sx=0,sy=0,n=0"), "enemy tactics regression: swarmlet flocking");
+assert.ok(source.includes("e.type==='swarmlet'){\n  let cx=0,cy=0,sx=0,sy=0,n=0"), "enemy tactics regression: swarmlet flocking");
 assert.ok(source.includes("e.bossKind==='colossus')moveAngle+=Math.PI*.5*Math.sin(time*1.35+e.phase)"), "enemy tactics regression: colossus orbit");
 assert.ok(source.includes("if(guardTarget&&guardDist>72)"), "enemy tactics regression: shielder escort");
 assert.ok(source.includes("e.attackClock<=.82&&e.warningClock<=0"), "enemy tactics regression: earlier boss telegraph");
