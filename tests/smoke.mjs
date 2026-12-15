@@ -138,7 +138,7 @@ for (const feature of [
  "wave%5===0",
  "if(hp<55&&!choices.some(u=>u.id==='health'))",
  'hostileBullets.length<100',
- 'foes.length<Math.min(42,22+wave*2)'
+ 'foes.length<Math.min(34,18+Math.floor(wave*1.2))'
 ]) assert.ok(source.includes(feature), 'ten-step gameplay improvement: '+feature);
 assert.ok(!html.includes('\\\\n <div class="boss-hud'), 'HUD has no visible escaped newline artifact');
 assert.ok(source.includes("dashCooldown>0?dashCooldown.toFixed(1)+'s':'READY'"), 'dash cooldown is shown to the player');
