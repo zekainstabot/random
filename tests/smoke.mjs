@@ -249,3 +249,7 @@ assert.ok(source.includes("hazards=hazards.filter"), "100-stage feature: hazards
 assert.ok(source.includes("slowTimer"), "100-stage feature: slowTimer");
 assert.ok(source.includes("burnTimer"), "100-stage feature: burnTimer");
 assert.ok(source.includes("venomTimer"), "100-stage feature: venomTimer");
+assert.ok(source.includes("e.baseS"), "combat regression guard: e.baseS");
+assert.ok(source.includes("e.hp=0;if(dist(e,player)>=e.r+player.r)"), "combat regression guard: e.hp=0;if(dist(e,player)>=e.r+player.r)");
+assert.ok(source.includes("e.guardUntil>time?.62:1"), "combat regression guard: e.guardUntil>time?.62:1");
+assert.ok(source.includes("ctx.globalAlpha=e.phaseAlpha||1"), "combat regression guard: ctx.globalAlpha=e.phaseAlpha||1");
