@@ -111,7 +111,7 @@ for (const feature of [
  "killStreak%5===0",
  "if(streakClock<=0){killStreak=0",
  "document.querySelector('.hud').classList.toggle('critical',hp<=25)",
- "function pause(){if(mode!=='playing')return;$('pause-summary').textContent=",
+ "function pause(){if(mode!=='playing')return;mode='paused';$('pause-summary').textContent=",
  "id=\"pause-restart\"",
  "id=\"pause-menu\"",
  "wave%5===0){const bonus=wave*100;score+=bonus;hp=Math.min(100,hp+8)",
