@@ -58,7 +58,7 @@ assert.ok(source.includes("RIFT CORE COLLAPSED"), 'boss defeat cinematic has a c
 assert.ok(source.includes("FINAL THREAT"), 'final boss entrance has a title card');
 assert.ok(source.includes('bossCinematics[i].life-=dt'), 'boss defeat animation advances independently');
 
-for (const feature of ['neonRiftMetaV1','function loadMeta()','function saveMeta()','missionPool','function selectMissions()','function missionEvent(id,n=1)','function updateLifetime(id,n=1)','SWARM BREAKER','GIANT SLAYER','ENERGY HUNTER','STAY ALIVE','FRONTIER PUSH','ACTIVE DIRECTIVES','mission-toggle','mission-panel','metaData.runs++','missionEvent(\'survive\',1)','updateLifetime(\'bosses\')','updateLifetime(\'kills\')','updateLifetime(\'shards\')','PERMANENT UNLOCK']) {
+for (const feature of ['neonRiftMetaV1','function loadMeta()','function saveMeta()','missionPool','function selectMissions()','function missionEvent(id,n=1)','function updateLifetime(id,n=1)','SWARM BREAKER','GIANT SLAYER','ENERGY HUNTER','STAY ALIVE','FRONTIER PUSH','mission-toggle','mission-panel','metaData.runs++','missionEvent(\'survive\',1)','updateLifetime(\'bosses\')','updateLifetime(\'kills\')','updateLifetime(\'shards\')','PERMANENT UNLOCK']) {
   assert.ok(source.includes(feature), 'mission and permanent challenge feature: ' + feature);
 }
 assert.ok(source.includes("metaData.claimed.includes('aegis-start')?1:0"), 'permanent boss milestone grants a capped starting shield');
@@ -71,3 +71,5 @@ for (const feature of ['id="store"','id="store-open"','id="store-close"','id="st
 assert.ok(source.includes('metaData.credits-=item.cost'), 'purchases deduct persistent credits');
 assert.ok(source.includes('saveMeta();renderShop()'), 'purchases and equipment changes persist and refresh');
 assert.ok(source.includes('raw.cosmetics?.owned'), 'older save files safely receive default cosmetics');
+
+assert.ok(html.includes('ACTIVE DIRECTIVES'), 'mission panel heading is present in UI');
