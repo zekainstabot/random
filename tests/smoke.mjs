@@ -136,7 +136,7 @@ for (const feature of [
  "killStreak=0;streakClock=0;$('streak-hud').classList.add('hidden')",
  "metaData.credits+=20;const bossRelics=",
  "wave%5===0",
- "if(hp<55&&!choices.some(u=>u.id==='health'))",
+ "if(hp<40&&upgradeAvailable(upgradePool.find(u=>u.id==='health'))&&!choices.some(u=>u.id==='health'))",
  'hostileBullets.length<72',
  'foes.length<Math.min(34,18+Math.floor(wave*1.2))'
 ]) assert.ok(source.includes(feature), 'ten-step gameplay improvement: '+feature);
