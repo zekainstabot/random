@@ -28,6 +28,17 @@ assert.ok(source.includes('upgrades.chain=Math.min(3,upgrades.chain+1)'), 'chain
 assert.ok(source.includes('const hit=new Set([e])'), 'chain lightning tracks already-hit enemies');
 assert.ok(source.includes('125+upgrades.chain*35'), 'chain lightning reach scales with upgrade level');
 assert.ok(source.includes("burst(next.x,next.y,'#78f7ff',7,65)"), 'chain lightning has a visible arc impact effect');
+
+for (const id of ['tutorial','tutorial-open','tutorial-continue','tutorial-skip','daily-panel','daily-claim','daily-collect','daily-close','boss-hud','boss-health','boss-name','boss-percent']) {
+  assert.ok(html.includes('id="' + id + '"'), 'new pilot experience UI: ' + id);
+}
+for (const feature of ['function launchAfterTutorial()','metaData.tutorialSeen','function localDayKey()','function renderDaily()','function claimDaily()','metaData.dailyClaim===localDayKey()','metaData.credits+=30','visibilitychange','function updateHud(){const boss=foes.find(e=>e.type===\'boss\')']) {
+  assert.ok(source.includes(feature), 'new pilot experience feature: ' + feature);
+}
+assert.ok(source.includes("if(document.hidden&&mode==='playing')pause()"), 'backgrounding the game auto-pauses safely');
+assert.ok(source.includes("bh.classList.remove('hidden')"), 'boss health HUD appears during boss encounters');
+assert.ok(source.includes("bh.classList.add('hidden')"), 'boss health HUD hides when no boss is active');
+
 console.log('Neon Rift smoke test passed.');
 
 assert.ok(source.includes('upgrades.evolved.novaFan'), 'Nova Fan evolution state is tracked');
