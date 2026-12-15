@@ -119,3 +119,26 @@ assert.ok(source.includes("killStreak>=10?'RIFT RAMPAGE':'KILL STREAK'"), 'strea
 
 
 assert.ok(source.includes("$('pause-summary').textContent='WAVE '"), 'pause screen shows the current run summary');
+
+
+for (const id of ['dash-button','dash-cooldown','wave-countdown','wavebar']) {
+ assert.ok(html.includes('id="'+id+'"'), 'new combat HUD control: '+id);
+}
+for (const feature of [
+ 'function activateDash()',
+ 'dashCooldown=5',
+ 'dashTimer=.17',
+ 'invuln=Math.max(invuln,.28)',
+ "if(dashTimer>0){player.vx=dashVX;player.vy=dashVY}",
+ "if(e.key==='Shift')activateDash()",
+ "killStreak=0;streakClock=0;$('streak-hud').classList.add('hidden')",
+ "metaData.credits+=20;saveMeta()",
+ "wave%5===0",
+ "if(hp<55&&!choices.some(u=>u.id==='health'))",
+ 'hostileBullets.length<100',
+ 'foes.length<Math.min(42,22+wave*2)'
+]) assert.ok(source.includes(feature), 'ten-step gameplay improvement: '+feature);
+assert.ok(!html.includes('\\\\n <div class="boss-hud'), 'HUD has no visible escaped newline artifact');
+assert.ok(source.includes("dashCooldown>0?dashCooldown.toFixed(1)+'s':'READY'"), 'dash cooldown is shown to the player');
+assert.ok(source.includes("const waveLeft=Math.max(0,24-(time%24))"), 'wave countdown is derived from the wave clock');
+
