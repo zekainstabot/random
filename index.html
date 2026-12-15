@@ -233,6 +233,29 @@ function enemyTacticalAngle(e,baseAngle){
   tx=Math.cos(baseAngle)+Math.cos(baseAngle)*radial*.3;
   ty=Math.sin(baseAngle)+Math.sin(baseAngle)*radial*.3;
  }
+ 
+ // Squad tactics pass: ten bounded behaviors, with no additional entities or per-frame allocations.
+ const allies=foes.filter(a=>a!==e&&a.type!=='boss'&&dist(a,e)<112);
+ let sepX=0,sepY=0,coX=0,coY=0,coN=0;
+ for(const ally of allies){const dx=e.x-ally.x,dy=e.y-ally.y,d=Math.max(1,Math.hypot(dx,dy));if(d<38){sepX+=dx/d*(38-d);sepY+=dy/d*(38-d)}if(ally.type===e.type){coX+=ally.x;coY+=ally.y;coN++}}
+ // 1) universal anti-clumping; 2) same-archetype pack cohesion.
+ tx+=sepX*.018;ty+=sepY*.018;
+ if(coN&&['drone','swarmlet','stinger'].includes(e.type)){const ca=Math.atan2(coY/coN-e.y,coX/coN-e.x);tx+=Math.cos(ca)*.12;ty+=Math.sin(ca)*.12}
+ const pd=Math.max(1,Math.hypot(px-e.x,py-e.y)),pa=Math.atan2(py-e.y,px-e.x);
+ // 3) hunters occupy alternating flank lanes; 4) snipers preserve a firing distance.
+ if(e.type==='hunter'){const side=Math.sin(e.phase*2.7)>=0?1:-1;tx+=Math.cos(pa+side*1.05)*.34;ty+=Math.sin(pa+side*1.05)*.34}
+ if(e.type==='sniper'&&pd<255){tx-=Math.cos(pa)*.72;ty-=Math.sin(pa)*.72}
+ // 5) bombers approach from offset angles rather than stacking on the same lane.
+ if(e.type==='bomber'){const side=Math.sin(e.phase*4)>=0?1:-1;tx+=Math.cos(pa+side*.62)*.28;ty+=Math.sin(pa+side*.62)*.28}
+ // 6) shielders bias toward nearby vulnerable allies; 7) leechlings keep direct pressure.
+ if(e.type==='shielder'){let target=null,lowest=1;for(const ally of allies){const ratio=(ally.hp||1)/(ally.max||1);if(ratio<lowest){lowest=ratio;target=ally}}if(target){const ga=Math.atan2(target.y-e.y,target.x-e.x);tx+=Math.cos(ga)*.38;ty+=Math.sin(ga)*.38}}
+ if(e.type==='leechling'){tx+=Math.cos(pa)*.2;ty+=Math.sin(pa)*.2}
+ // 8) phantoms use a rotating approach; 9) chargers align with a decisive direct lane.
+ if(e.type==='phantom'){const side=Math.sin(time*1.4+e.phase)>=0?1:-1;tx+=Math.cos(pa+side*.9)*.3;ty+=Math.sin(pa+side*.9)*.3}
+ if(e.type==='charger'){tx+=Math.cos(pa)*.3;ty+=Math.sin(pa)*.3}
+ // 10) elites press more aggressively without changing their health or damage.
+ if(e.elite){tx+=Math.cos(pa)*.12;ty+=Math.sin(pa)*.12}
+
  return Math.atan2(ty,tx);
 }
 function bossPhaseUpdate(e,dt){
