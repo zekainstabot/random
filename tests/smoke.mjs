@@ -99,3 +99,24 @@ for (const feature of ['function playTone(freq=440','function haptic(pattern=18)
  assert.ok(source.includes(feature), 'settings and feedback feature: '+feature);
 }
 for (const id of ['settings','settings-open','settings-close','setting-sound','setting-haptics','setting-shake']) assert.ok(html.includes('id="'+id+'"'), 'settings UI element: '+id);
+
+
+for (const id of ['streak-hud','streak-label','streak-count','pause-summary','pause-restart','pause-menu']) {
+ assert.ok(html.includes('id="'+id+'"'), 'combat flow UI: '+id);
+}
+for (const feature of [
+ 'killStreak=0,streakClock=0',
+ "killStreak++;streakClock=3.5",
+ "killStreak>=3",
+ "killStreak%5===0",
+ "if(streakClock<=0){killStreak=0",
+ "document.querySelector('.hud').classList.toggle('critical',hp<=25)",
+ "function pause(){if(mode!=='playing')return;$('pause-summary').textContent=",
+ "id=\"pause-restart\"",
+ "id=\"pause-menu\"",
+ "wave%5===0){const bonus=wave*100;score+=bonus;hp=Math.min(100,hp+8)",
+ "toast('RIFT MILESTONE · +'+bonus+' SCORE · +8% HULL')"
+]) assert.ok(source.includes(feature), 'six-step improvement: '+feature);
+assert.ok(source.includes("killStreak>=10?'RIFT RAMPAGE':'KILL STREAK'"), 'streak HUD escalates its label at ten kills');
+assert.ok(source.includes("if(mode==='menu')"), 'menu mode remains represented');
+
