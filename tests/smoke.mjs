@@ -276,3 +276,18 @@ assert.ok(source.includes('if(e.hp>0&&e.contactLock<=0&&dist(e,player)<e.r+playe
 assert.ok(source.includes('e.x=clamp(player.x+Math.cos(pushAngle)*pushDistance'), 'contact collision pushes enemies away instead of deleting them');
 assert.ok(source.includes('e.contactLock=.85'), 'enemy contact has a short recovery window');
 assert.ok(!source.includes("damagePlayer(e.type==='boss'?25:e.type==='brute'||e.type==='bulwark'?18:e.type==='stinger'?12:8);e.hp=0"), 'player contact no longer destroys enemies or bosses');
+
+
+// Ten-stage enemy behavior and combat fairness regression checks.
+assert.ok(source.includes("const moveDir=e.type==='sniper'&&dist(e,player)<205?-1:1"), "enemy fairness regression: sniper kiting");
+assert.ok(source.includes("e.warningClock=Math.max(0,(e.warningClock||0)-dt)"), "enemy fairness regression: enemy warning clocks");
+assert.ok(source.includes("e.shotPending=true;e.warningClock=.55;e.warningAngle="), "enemy fairness regression: sniper telegraph");
+assert.ok(source.includes("Math.cos(aim)*220,vy:Math.sin(aim)*220,r:4,life:3,damage:6"), "enemy fairness regression: sniper balanced shot");
+assert.ok(source.includes("e.detonating=true;e.warningClock=.48"), "enemy fairness regression: bomber telegraph");
+assert.ok(source.includes("if(dist(e,player)<90)damagePlayer(10)"), "enemy fairness regression: bomber reduced blast");
+assert.ok(source.includes("e.abilityClock<=.55&&e.warningClock<=0"), "enemy fairness regression: charger telegraph");
+assert.ok(source.includes("e.phaseAlpha=.78+.18*Math.sin(time*5)"), "enemy fairness regression: phantom visibility");
+assert.ok(source.includes("dist(e,ally)<105"), "enemy fairness regression: shielder range");
+assert.ok(source.includes("damagePlayer(e.type==='boss'?20:e.type==='brute'||e.type==='bulwark'?14:e.type==='stinger'?10:7)"), "enemy fairness regression: contact damage tuning");
+assert.ok(source.includes("q<4;q++)if(hostileBullets.length<72)"), "enemy fairness regression: boss projectile cap");
+assert.ok(source.includes("(e.type==='boss'||e.type==='sniper'||e.type==='charger')&&e.warningClock>0"), "enemy fairness regression: special enemy warning rays");
