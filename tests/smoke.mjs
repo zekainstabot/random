@@ -57,3 +57,10 @@ assert.ok(source.includes("bossCinematics.push({x:e.x,y:e.y,c:e.c"), 'boss defea
 assert.ok(source.includes("RIFT CORE COLLAPSED"), 'boss defeat cinematic has a collapse title');
 assert.ok(source.includes("FINAL THREAT"), 'final boss entrance has a title card');
 assert.ok(source.includes('bossCinematics[i].life-=dt'), 'boss defeat animation advances independently');
+
+for (const feature of ['neonRiftMetaV1','function loadMeta()','function saveMeta()','missionPool','function selectMissions()','function missionEvent(id,n=1)','function updateLifetime(id,n=1)','SWARM BREAKER','GIANT SLAYER','ENERGY HUNTER','STAY ALIVE','FRONTIER PUSH','ACTIVE DIRECTIVES','mission-toggle','mission-panel','metaData.runs++','missionEvent(\'survive\',1)','updateLifetime(\'bosses\')','updateLifetime(\'kills\')','updateLifetime(\'shards\')','PERMANENT UNLOCK']) {
+  assert.ok(source.includes(feature), 'mission and permanent challenge feature: ' + feature);
+}
+assert.ok(source.includes("metaData.claimed.includes('aegis-start')?1:0"), 'permanent boss milestone grants a capped starting shield');
+assert.ok(source.includes("metaData.kills>=100"), 'lifetime kill milestone unlocks permanent reward');
+assert.ok(source.includes("metaData.bosses>=10"), 'lifetime boss milestone unlocks permanent reward');
