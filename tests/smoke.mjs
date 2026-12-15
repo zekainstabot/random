@@ -144,7 +144,7 @@ assert.ok(source.includes("const waveLeft=Math.max(0,24-(time%24))"), 'wave coun
 
 
 assert.ok(source.includes("const specialPickups="), "gameplay addition: kind:'repair'");
-assert.ok(source.includes("'shield',()=>{upgrades.shields=Math.min(3,upgrades.shields+1)}'"), "gameplay addition: kind:'shield'");
+assert.ok(source.includes("'shield',()=>{upgrades.shields=Math.min(3,upgrades.shields+1)}"), "gameplay addition: kind:'shield'");
 assert.ok(source.includes("o.kind==='repair'"), "gameplay addition: o.kind==='repair'");
 assert.ok(source.includes("o.kind==='shield'"), "gameplay addition: o.kind==='shield'");
 assert.ok(source.includes("streakRewardMark"), "gameplay addition: streakRewardMark");
