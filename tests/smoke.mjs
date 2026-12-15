@@ -58,7 +58,7 @@ assert.ok(source.includes('e.warningClock=.68'), 'heavy boss attacks have a tele
 assert.ok(source.includes('e.warningAngle'), 'boss telegraph tracks its attack direction');
 assert.ok(source.includes('function bossDefeat(e)'), 'boss defeat reward handler exists');
 assert.ok(source.includes('score+=500+wave*35'), 'boss defeat grants a scaling score bonus');
-assert.ok(source.includes("' DESTROYED · BONUS'"), 'boss defeat has a clear reward notification');
+assert.ok(source.includes("' DESTROYED · +20 CREDITS'"), 'boss defeat grants credits with a clear reward notification');
 assert.ok(source.includes("bossIntro={name:'VOID COLOSSUS',life:2.8,max:2.8}"), 'Void Colossus has a cinematic entrance');
 assert.ok(source.includes('bossCinematics=[]'), 'cinematic boss effects reset between runs');
 assert.ok(source.includes('const step=e.comboStep%3'), 'final boss uses a staged attack combo');
