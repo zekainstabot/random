@@ -48,3 +48,12 @@ assert.ok(source.includes('e.warningAngle'), 'boss telegraph tracks its attack d
 assert.ok(source.includes('function bossDefeat(e)'), 'boss defeat reward handler exists');
 assert.ok(source.includes('score+=500+wave*35'), 'boss defeat grants a scaling score bonus');
 assert.ok(source.includes("' DESTROYED · BONUS'"), 'boss defeat has a clear reward notification');
+assert.ok(source.includes("bossIntro={name:'VOID COLOSSUS',life:2.8,max:2.8}"), 'Void Colossus has a cinematic entrance');
+assert.ok(source.includes('bossCinematics=[]'), 'cinematic boss effects reset between runs');
+assert.ok(source.includes('const step=e.comboStep%3'), 'final boss uses a staged attack combo');
+assert.ok(source.includes('e.nextAttackDelay=.62'), 'combo attacks are chained with deliberate timing');
+assert.ok(source.includes('e.nextAttackDelay=1.65'), 'final combo has a recovery window');
+assert.ok(source.includes("bossCinematics.push({x:e.x,y:e.y,c:e.c"), 'boss defeat starts a persistent cinematic');
+assert.ok(source.includes("RIFT CORE COLLAPSED"), 'boss defeat cinematic has a collapse title');
+assert.ok(source.includes("FINAL THREAT"), 'final boss entrance has a title card');
+assert.ok(source.includes('bossCinematics[i].life-=dt'), 'boss defeat animation advances independently');
