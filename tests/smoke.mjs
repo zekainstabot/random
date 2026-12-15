@@ -287,7 +287,7 @@ assert.ok(source.includes("e.detonating=true;e.warningClock=.48"), "enemy fairne
 assert.ok(source.includes("if(dist(e,player)<90)damagePlayer(10)"), "enemy fairness regression: bomber reduced blast");
 assert.ok(source.includes("e.abilityClock<=.55&&e.warningClock<=0"), "enemy fairness regression: charger telegraph");
 assert.ok(source.includes("e.phaseAlpha=.78+.18*Math.sin(time*5)"), "enemy fairness regression: phantom visibility");
-assert.ok(source.includes("dist(e,ally)<105"), "enemy fairness regression: shielder range");
+assert.ok(source.includes("if(d<105)ally.guardUntil=time+.15"), "enemy fairness regression: shielder range");
 assert.ok(source.includes("damagePlayer(e.type==='boss'?20:e.type==='brute'||e.type==='bulwark'?14:e.type==='stinger'?10:7)"), "enemy fairness regression: contact damage tuning");
 assert.ok(source.includes("q<4;q++)if(hostileBullets.length<72)"), "enemy fairness regression: boss projectile cap");
 assert.ok(source.includes("(e.type==='boss'||e.type==='sniper'||e.type==='charger')&&e.warningClock>0"), "enemy fairness regression: special enemy warning rays");
