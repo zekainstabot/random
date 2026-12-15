@@ -285,6 +285,22 @@ function bossVolley(e){
   for(let i=0;i<count;i++)emit(i*Math.PI*2/count,phase===2?150:phase===3?165:140,5,phase===3?8:9);
   if(phase>=2)emit(base,245,5,10);
  }
+
+ // Ten rotating signature patterns; only phase 2+ bosses use these on alternating volleys.
+ if(phase>=2){
+  const step=(e.patternStep||0)%10;
+  if(step===0){for(let i=-1;i<=1;i++)emit(base+i*.24,275,4.2,7)}
+  else if(step===1){const rot=(e.patternStep||0)*.19;for(let i=0;i<8;i++)emit(rot+i*Math.PI/4,190,4.5,7)}
+  else if(step===2){for(let i=0;i<4;i++)emit(base+i*Math.PI/2,225,5,8)}
+  else if(step===3){for(let i=0;i<6;i++)emit(base+(i-2.5)*.19,245,3.8,6)}
+  else if(step===4){for(let i=-2;i<=2;i++)emit(base+i*.31,205,4.5,7)}
+  else if(step===5){for(let i=0;i<10;i++)if(i!==2&&i!==7)emit(i*Math.PI/5,180,4.2,7)}
+  else if(step===6){for(let i=-2;i<=2;i++)emit(base+Math.PI+i*.2,215,4.5,7)}
+  else if(step===7){const side=(e.patternStep||0)%4<2?1:-1;for(let i=0;i<5;i++)emit(base+side*(i-2)*.22,260,4,7)}
+  else if(step===8){for(let i=0;i<12;i++)emit(i*Math.PI/6+.13,165,4.8,7)}
+  else{for(let side of [-1,1])for(let i=-1;i<=1;i++)emit(base+side*(Math.PI*.5+i*.16),230,4.2,7)}
+  e.patternStep=(step+1)%10;
+ }
  e.warningClock=0;e.warningAngle=base;
 }
 function bossDefeat(e){
