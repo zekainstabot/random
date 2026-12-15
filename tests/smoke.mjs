@@ -349,3 +349,15 @@ assert.ok(source.includes('warning?.x??rand(55,W-55)'), 'hazards spawn at their 
 assert.ok(source.includes("'INCOMING · '+hazardWarning.name"), 'hazard warning identifies the incoming arena effect');
 assert.ok(source.includes('ctx.setLineDash([7,6])'), 'hazard telegraph uses a distinct warning ring');
 assert.ok(source.includes('hazardWarning=null;burst('), 'warning clears as the hazard enters the arena with an arrival burst');
+
+
+// Enemy-specific combat impact and destruction effects.
+assert.ok(source.includes('function combatHitEffect(e,damage)'), 'enemy impacts have a dedicated effect helper');
+assert.ok(source.includes('e.impactCooldown=.075'), 'impact particles are throttled per enemy');
+assert.ok(source.includes("e.guardUntil>time?'#b8c5ff':e.elite?'#ffe08a'"), 'guarded and elite enemies use distinct impact colors');
+assert.ok(source.includes('combatHitEffect(e,directDamage)'), 'direct projectile hits trigger impact feedback');
+assert.ok(source.includes('function combatDestroyEffect(e)'), 'enemy destruction has a dedicated effect helper');
+assert.ok(source.includes("e.type==='bulwark'||e.type==='brute'?20"), 'heavy enemies create stronger destruction bursts');
+assert.ok(source.includes("e.type==='splitter'?6:4"), 'enemy destruction emits bounded directional fragments');
+assert.ok(source.includes("burst(e.x,e.y,'#ffffff',24,210)"), 'boss destruction gets a bright core flash');
+assert.ok(source.includes('function collect(e){combatDestroyEffect(e);'), 'all collected enemy defeats trigger their destruction effect');
