@@ -394,3 +394,18 @@ assert.ok(source.includes("let moveAngle=enemyTacticalAngle(e,a+wiggle);"), "ene
  assert.ok(source.includes("if(e.type==='phantom'){const side="), "squad tactics: phantom rotating approach");
  assert.ok(source.includes("if(e.type==='charger'){tx+=Math.cos(pa)*.3"), "squad tactics: charger direct-lane alignment");
  assert.ok(source.includes("if(e.elite){tx+=Math.cos(pa)*.12"), "squad tactics: elite aggression modifier");
+
+
+assert.ok(source.includes("const step=(e.patternStep||0)%10"), "boss signatures: ten-pattern cycle");
+assert.ok(source.includes("if(phase>=2){"), "boss signatures: unlock in later phases");
+assert.ok(source.includes("emit(base+i*.24,275,4.2,7)"), "boss signature 1: focused triple");
+assert.ok(source.includes("rot+i*Math.PI/4"), "boss signature 2: rotating octet");
+assert.ok(source.includes("emit(base+i*Math.PI/2,225,5,8)"), "boss signature 3: cross burst");
+assert.ok(source.includes("emit(base+(i-2.5)*.19,245,3.8,6)"), "boss signature 4: rapid narrow fan");
+assert.ok(source.includes("emit(base+i*.31,205,4.5,7)"), "boss signature 5: wide fan");
+assert.ok(source.includes("i!==2&&i!==7"), "boss signature 6: ring with safe gaps");
+assert.ok(source.includes("emit(base+Math.PI+i*.2,215,4.5,7)"), "boss signature 7: rear arc");
+assert.ok(source.includes("side*(i-2)*.22"), "boss signature 8: alternating sweep");
+assert.ok(source.includes("i*Math.PI/6+.13"), "boss signature 9: twelve-point radial");
+assert.ok(source.includes("Math.PI*.5+i*.16"), "boss signature 10: twin pincer");
+assert.ok(source.includes("e.patternStep=(step+1)%10"), "boss signatures: deterministic rotation");
