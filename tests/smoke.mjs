@@ -465,7 +465,7 @@ const qualityChecks=[
  "b.type='button';b.className='upgrade';b.setAttribute('aria-label',u.name+'. '+u.desc)",
  "function selectMissions(){const pool=missionPool.slice();for(let i=pool.length-1;i>0;i--)",
  "if(phase>=2&&((e.volleyCount=(e.volleyCount||0)+1)%2===0)){",
- "const point=warning||safeHazardPosition()",
+ "warning=hazardWarning,point=warning||safeHazardPosition()",
  "const point=safeHazardPosition();hazardWarning={x:point.x,y:point.y",
  "amount=Math.max(0,Number(amount)||0);if(!amount||invuln>0",
  "if(coN&&(e.type==='drone'||e.type==='swarmlet'||e.type==='stinger'))",
