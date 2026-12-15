@@ -331,7 +331,7 @@ assert.ok(source.includes("(fx.sigil||'RIFT')+' SIGIL · CORE COLLAPSED'"), 'bos
 
 
 // Ambient environment visual regression checks.
-assert.ok(source.includes('let ambientDust=[],impactRings=[],hazards=[]'), 'ambient dust has a dedicated bounded collection');
+assert.ok(source.includes('let impactRings=[],hazards=[];let ambientDust=[]'), 'ambient dust has a dedicated bounded collection');
 assert.ok(source.includes('Math.min(54,Math.max(22,Math.floor(W*H/18000)))'), 'ambient dust count is capped for mobile performance');
 assert.ok(source.includes('mote.y-=mote.v*dt'), 'ambient dust drifts continuously');
 assert.ok(source.includes('mote.y=H+4;mote.x=Math.random()*W'), 'ambient dust recycles instead of accumulating');
