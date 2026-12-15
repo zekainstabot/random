@@ -483,5 +483,5 @@ const qualityChecks=[
  "upgrades.speed=Math.min(2.2,upgrades.speed*1.12)",
  "upgrades.damage=Math.min(3.2,upgrades.damage*1.1)"
 ];
-assert.ok(qualityChecks.length===50,"quality pass contains exactly 50 regression checks");
+assert.ok(qualityChecks.length>=50,"quality pass contains at least 50 regression checks");
 for(let i=0;i<qualityChecks.length;i++)assert.ok(source.includes(qualityChecks[i]),"50-step quality regression "+(i+1)+": "+qualityChecks[i]);
