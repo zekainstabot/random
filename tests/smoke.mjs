@@ -380,3 +380,17 @@ assert.ok(source.includes("const tangent=Math.atan2(py-e.y,px-e.x)+side*Math.PI*
 assert.ok(source.includes("if(d<82){cx+=ally.x;cy+=ally.y;n++}"), "enemy tactics: swarmlet cohesion and separation");
 assert.ok(source.includes("const desired=e.type==='bulwark'?118:82"), "enemy tactics: heavy unit spacing");
 assert.ok(source.includes("let moveAngle=enemyTacticalAngle(e,a+wiggle);"), "enemy tactics: steering integrated into movement");
+
+
+ // Ten-stage squad coordination regression checks.
+ assert.ok(source.includes("const allies=foes.filter(a=>a!==e&&a.type!=='boss'&&dist(a,e)<112)"), "squad tactics: bounded nearby ally set");
+ assert.ok(source.includes("tx+=sepX*.018;ty+=sepY*.018"), "squad tactics: universal anti-clumping");
+ assert.ok(source.includes("['drone','swarmlet','stinger'].includes(e.type)"), "squad tactics: same-archetype cohesion");
+ assert.ok(source.includes("Math.cos(pa+side*1.05)*.34"), "squad tactics: alternating hunter flank lanes");
+ assert.ok(source.includes("if(e.type==='sniper'&&pd<255)"), "squad tactics: sniper firing-distance control");
+ assert.ok(source.includes("if(e.type==='bomber')"), "squad tactics: bomber offset approach");
+ assert.ok(source.includes("if(e.type==='shielder'){let target=null,lowest=1"), "squad tactics: shielder prioritizes vulnerable ally");
+ assert.ok(source.includes("if(e.type==='leechling'){tx+=Math.cos(pa)*.2"), "squad tactics: leechling pressure");
+ assert.ok(source.includes("if(e.type==='phantom'){const side="), "squad tactics: phantom rotating approach");
+ assert.ok(source.includes("if(e.type==='charger'){tx+=Math.cos(pa)*.3"), "squad tactics: charger direct-lane alignment");
+ assert.ok(source.includes("if(e.elite){tx+=Math.cos(pa)*.12"), "squad tactics: elite aggression modifier");
