@@ -118,10 +118,10 @@ function resume(){if(mode!=='paused')return;mode='playing';ui.pause.classList.ad
 function end(){mode='over';const b=Math.max(best(),score);localStorage.setItem(bestKey,b);$('final-score').textContent=fmt(score);$('final-best').textContent=fmt(b);$('result').textContent='You reached wave '+wave+' and evolved to level '+level+'. The rift remembers.';ui.over.classList.remove('hidden');ui.best.textContent=fmt(b)}
 function spawnBoss(){bossWaveSpawned=wave;const edge=Math.floor(Math.random()*4);let x=edge===0?rand(70,W-70):edge===1?W+45:edge===2?rand(70,W-70):-45;let y=edge===0?-45:edge===1?rand(100,H-100):edge===2?H+45:rand(100,H-100);const bossKind=wave%15===0?'colossus':wave%10===0?'warden':'guardian';const max=34+wave*5;const colors={guardian:'#ff4e9b',warden:'#62f5ff',colossus:'#b28aff'};foes.push({x,y,r:bossKind==='colossus'?43:34,hp:max,max,s:bossKind==='colossus'?15:22+wave*.35,v:250,c:colors[bossKind],value:250+wave*8,type:'boss',bossKind,attackClock:1.1,phase:1,phaseFlash:0,warningClock:0,warningAngle:0,comboStep:0});toast(bossKind.toUpperCase()+' DETECTED')}
 function spawnEnemy(){if(wave%5===0&&bossWaveSpawned!==wave){spawnBoss();return}const edge=Math.floor(Math.random()*4);let x,y;if(edge===0){x=rand(0,W);y=-30}else if(edge===1){x=W+30;y=rand(60,H)}else if(edge===2){x=rand(0,W);y=H+30}else{x=-30;y=rand(60,H)}const roll=Math.random(),type=roll<.68?'drone':roll<.9?'stinger':'brute';const scale=1+Math.min(wave*.075,1.8);const data=type==='drone'?{r:11,hp:1,s:rand(42,58),v:10,c:'#ff548e',value:10}:type==='stinger'?{r:8,hp:1,s:rand(82,108),v:7,c:'#ffb45c',value:16}:{r:19,hp:Math.ceil(3*scale),s:rand(24,33),v:28,c:'#a58aff',value:30};foes.push({x,y,...data,hp:Math.ceil(data.hp*scale),max:Math.ceil(data.hp*scale),type,phase:rand(0,7)})}
-function bossPhaseUpdate(e){
+function bossPhaseUpdate(e,dt){
  const ratio=e.hp/e.max,next=ratio<=.33?3:ratio<=.66?2:1;
  if(next>e.phase){e.phase=next;e.warningClock=0;e.attackClock=Math.min(e.attackClock,.55);e.phaseFlash=.8;burst(e.x,e.y,e.c,22,150);toast(e.bossKind.toUpperCase()+' · PHASE '+next)}
- if(e.phaseFlash>0)e.phaseFlash=Math.max(0,e.phaseFlash-.033);
+ if(e.phaseFlash>0)e.phaseFlash=Math.max(0,e.phaseFlash-dt);
 }
 function bossVolley(e){
  const base=Math.atan2(player.y-e.y,player.x-e.x),phase=e.phase||1;
@@ -182,7 +182,7 @@ function update(dt){time+=dt;if(toastClock>0){toastClock-=dt;if(toastClock<=0)ui
  fireClock-=dt;if(fireClock<=0){fire();fireClock=.36/upgrades.rate}
  if(upgrades.drones>0){droneClock-=dt;if(droneClock<=0){for(let d=0;d<upgrades.drones;d++){const angle=time*2.4+d*Math.PI*2/upgrades.drones,dx=Math.cos(angle)*34,dy=Math.sin(angle)*34,origin={x:player.x+dx,y:player.y+dy};let target=null,md=Infinity;for(const e of foes){const q=Math.hypot(e.x-origin.x,e.y-origin.y);if(q<md){md=q;target=e}}if(target){const a=Math.atan2(target.y-origin.y,target.x-origin.x);bullets.push({x:origin.x,y:origin.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,r:3.2,life:1.2,pierce:0,damageScale:.7,explosive:upgrades.evolved.bombardDrones?Math.max(1,upgrades.explosive):0})}}droneClock=.72}}
  for(let i=foes.length-1;i>=0;i--){const e=foes[i],a=Math.atan2(player.y-e.y,player.x-e.x),wiggle=e.type==='stinger'?Math.sin(time*5+e.phase)*.55:e.type==='boss'&&e.bossKind==='warden'?Math.sin(time*2.8+e.phase)*.85:0;e.x+=(Math.cos(a+wiggle)*e.s)*dt;e.y+=(Math.sin(a+wiggle)*e.s)*dt;if(e.type==='boss'){
-  bossPhaseUpdate(e);e.attackClock-=dt;
+  bossPhaseUpdate(e,dt);e.attackClock-=dt;
   if(e.attackClock<=.68&&e.warningClock<=0){e.warningClock=.68;e.warningAngle=Math.atan2(player.y-e.y,player.x-e.x)}
   if(e.warningClock>0)e.warningClock=Math.max(0,e.warningClock-dt);
   if(e.attackClock<=0){bossVolley(e);e.attackClock=e.bossKind==='colossus'?(e.phase===3?1.45:e.phase===2?1.8:2.15):e.bossKind==='warden'?(e.phase===3?1.05:1.45):e.phase===3?.82:e.phase===2?1.05:1.25}
