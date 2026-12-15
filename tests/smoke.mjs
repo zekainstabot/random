@@ -73,3 +73,5 @@ assert.ok(source.includes('saveMeta();renderShop()'), 'purchases and equipment c
 assert.ok(source.includes('raw.cosmetics?.owned'), 'older save files safely receive default cosmetics');
 
 assert.ok(html.includes('ACTIVE DIRECTIVES'), 'mission panel heading is present in UI');
+
+assert.ok(source.includes("metaData.claimed.includes('violet-trail')&&!metaData.cosmetics.owned.includes('trail-violet')"), 'legacy violet trail milestone migrates into the hangar');
