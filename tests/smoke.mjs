@@ -65,7 +65,7 @@ assert.ok(source.includes("metaData.claimed.includes('aegis-start')?1:0"), 'perm
 assert.ok(source.includes("metaData.kills>=100"), 'lifetime kill milestone unlocks permanent reward');
 assert.ok(source.includes("metaData.bosses>=10"), 'lifetime boss milestone unlocks permanent reward');
 
-for (const feature of ['id="store"','id="store-open"','id="store-close"','id="store-items"','id="store-balance"','const cosmeticCatalog=','function renderShop()','hull-violet','hull-crimson','hull-gold','trail-violet','trail-ember','metaData.cosmetics.owned','metaData.cosmetics[item.type]=item.id','NOT ENOUGH RIFT CREDITS','data-cosmetic','cosmeticCatalog.find(c=>c.id===metaData.cosmetics.hull)','cosmeticCatalog.find(c=>c.id===metaData.cosmetics.trail)','metaData.cosmetics.owned.push(\'trail-violet\')']) {
+for (const feature of ['const cosmeticCatalog=','function renderShop()','hull-violet','hull-crimson','hull-gold','trail-violet','trail-ember','metaData.cosmetics.owned','metaData.cosmetics[item.type]=item.id','NOT ENOUGH RIFT CREDITS','data-cosmetic','cosmeticCatalog.find(c=>c.id===metaData.cosmetics.hull)','cosmeticCatalog.find(c=>c.id===metaData.cosmetics.trail)','metaData.cosmetics.owned.push(\'trail-violet\')']) {
  assert.ok(source.includes(feature), 'ship hangar feature: '+feature);
 }
 assert.ok(source.includes('metaData.credits-=item.cost'), 'purchases deduct persistent credits');
@@ -75,3 +75,5 @@ assert.ok(source.includes('raw.cosmetics?.owned'), 'older save files safely rece
 assert.ok(html.includes('ACTIVE DIRECTIVES'), 'mission panel heading is present in UI');
 
 assert.ok(source.includes("metaData.claimed.includes('violet-trail')&&!metaData.cosmetics.owned.includes('trail-violet')"), 'legacy violet trail milestone migrates into the hangar');
+
+for (const id of ['store','store-open','store-close','store-items','store-balance']) assert.ok(html.includes('id="'+id+'"'), 'hangar UI element: '+id);
