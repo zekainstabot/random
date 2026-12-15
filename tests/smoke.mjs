@@ -372,3 +372,11 @@ assert.ok(source.includes("for(const o of orbs){const pickupColor="), "stage reg
 assert.ok(source.includes("burst(o.x,o.y,pickupFx,10,78)"), "stage regression: pickup collection burst");
 assert.ok(source.includes("h.effect==='pull'?[3,5]"), "stage regression: hazard-specific ring pattern");
 assert.ok(source.includes("clamp(h.life/1.1,0,1)"), "stage regression: hazard expiry fade");
+
+// Role-based enemy tactics regression checks.
+assert.ok(source.includes("function enemyTacticalAngle(e,baseAngle)"), "enemy tactics: shared role steering");
+assert.ok(source.includes("const ix=px+(player.vx||0)*lead"), "enemy tactics: stinger player interception");
+assert.ok(source.includes("const tangent=Math.atan2(py-e.y,px-e.x)+side*Math.PI*.5"), "enemy tactics: hunter flanking orbit");
+assert.ok(source.includes("if(d<82){cx+=ally.x;cy+=ally.y;n++}"), "enemy tactics: swarmlet cohesion and separation");
+assert.ok(source.includes("const desired=e.type==='bulwark'?118:82"), "enemy tactics: heavy unit spacing");
+assert.ok(source.includes("let moveAngle=enemyTacticalAngle(e,a+wiggle);"), "enemy tactics: steering integrated into movement");
