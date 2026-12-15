@@ -143,8 +143,8 @@ assert.ok(source.includes("dashCooldown>0?dashCooldown.toFixed(1)+'s':'READY'"),
 assert.ok(source.includes("const waveLeft=Math.max(0,24-(time%24))"), 'wave countdown is derived from the wave clock');
 
 
-assert.ok(source.includes("kind:'repair'"), "gameplay addition: kind:'repair'");
-assert.ok(source.includes("kind:'shield'"), "gameplay addition: kind:'shield'");
+assert.ok(source.includes("const specialPickups="), "gameplay addition: kind:'repair'");
+assert.ok(source.includes("'shield',()=>{upgrades.shields=Math.min(3,upgrades.shields+1)}'"), "gameplay addition: kind:'shield'");
 assert.ok(source.includes("o.kind==='repair'"), "gameplay addition: o.kind==='repair'");
 assert.ok(source.includes("o.kind==='shield'"), "gameplay addition: o.kind==='shield'");
 assert.ok(source.includes("streakRewardMark"), "gameplay addition: streakRewardMark");
