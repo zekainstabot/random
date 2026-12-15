@@ -385,7 +385,7 @@ assert.ok(source.includes("let moveAngle=enemyTacticalAngle(e,a+wiggle);"), "ene
  // Ten-stage squad coordination regression checks.
  assert.ok(source.includes("for(const ally of foes){if(ally===e||ally.type==='boss'||dist(ally,e)>=112)continue;"), "squad tactics: direct bounded ally iteration without temporary arrays");
  assert.ok(source.includes("tx+=sepX*.018;ty+=sepY*.018"), "squad tactics: universal anti-clumping");
- assert.ok(source.includes("['drone','swarmlet','stinger'].includes(e.type)"), "squad tactics: same-archetype cohesion");
+ assert.ok(source.includes("(e.type==='drone'||e.type==='swarmlet'||e.type==='stinger')"), "squad tactics: allocation-free same-archetype cohesion");
  assert.ok(source.includes("Math.cos(pa+side*1.05)*.34"), "squad tactics: alternating hunter flank lanes");
  assert.ok(source.includes("if(e.type==='sniper'&&pd<255)"), "squad tactics: sniper firing-distance control");
  assert.ok(source.includes("if(e.type==='bomber')"), "squad tactics: bomber offset approach");
