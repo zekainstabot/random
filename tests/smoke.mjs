@@ -361,3 +361,14 @@ assert.ok(source.includes("e.type==='bulwark'||e.type==='brute'?20"), 'heavy ene
 assert.ok(source.includes("e.type==='splitter'?6:4"), 'enemy destruction emits bounded directional fragments');
 assert.ok(source.includes("burst(e.x,e.y,'#ffffff',24,210)"), 'boss destruction gets a bright core flash');
 assert.ok(source.includes('function collect(e){combatDestroyEffect(e);'), 'all collected enemy defeats trigger their destruction effect');
+
+assert.ok(source.includes("const shotColor=b.explosive>0?"), "stage regression: distinct projectile trail colors");
+assert.ok(source.includes("if(e.slowTimer>0||e.burnTimer>0||e.venomTimer>0)"), "stage regression: status effect rings");
+assert.ok(source.includes("e.statusFxClock=.24"), "stage regression: bounded status particles");
+assert.ok(source.includes("c:'#7dffb0'"), "stage regression: leech return streak");
+assert.ok(source.includes("c:'#d9ffff'"), "stage regression: chain arc sparks");
+assert.ok(source.includes("life:.52,max:.52,limit:radius*1.25"), "stage regression: explosive expansion ring");
+assert.ok(source.includes("for(const o of orbs){const pickupColor="), "stage regression: pickup aura");
+assert.ok(source.includes("burst(o.x,o.y,pickupFx,10,78)"), "stage regression: pickup collection burst");
+assert.ok(source.includes("h.effect==='pull'?[3,5]"), "stage regression: hazard-specific ring pattern");
+assert.ok(source.includes("clamp(h.life/1.1,0,1)"), "stage regression: hazard expiry fade");
