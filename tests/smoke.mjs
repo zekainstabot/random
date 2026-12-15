@@ -345,7 +345,7 @@ assert.ok(source.includes('let hazardWarning=null,waveAlert=null'), 'wave and ha
 assert.ok(source.includes('waveAlert={number:wave,life:2.15,max:2.15}'), 'new waves trigger a timed arrival banner');
 assert.ok(source.includes("ctx.fillText('WAVE '+String(waveAlert.number).padStart(2,'0')"), 'wave arrival banner displays the wave number');
 assert.ok(source.includes('hazardClock<=1.15&&!hazardWarning'), 'hazards receive a pre-spawn warning window');
-assert.ok(source.includes('warning?.x??rand(55,W-55)'), 'hazards spawn at their telegraphed location');
+assert.ok(source.includes('point=warning||safeHazardPosition()')&&source.includes('x:point.x,y:point.y'), 'hazards spawn at their safe telegraphed location');
 assert.ok(source.includes("'INCOMING · '+hazardWarning.name"), 'hazard warning identifies the incoming arena effect');
 assert.ok(source.includes('ctx.setLineDash([7,6])'), 'hazard telegraph uses a distinct warning ring');
 assert.ok(source.includes('hazardWarning=null;burst('), 'warning clears as the hazard enters the arena with an arrival burst');
