@@ -21,7 +21,7 @@ assert.ok(source.includes("if(absorbed)upgrades.shields--;else hp-=amount"), 'sh
 assert.ok(source.includes("Math.min(3,upgrades.drones+1)"), 'drone count is capped');
 assert.ok(source.includes("Math.min(3,upgrades.shields+1)"), 'shield charges are capped');
 assert.ok(source.includes("count=upgrades.spread>=2?5:upgrades.spread===1?3:1"), 'spread upgrade fires 3 or 5 projectiles');
-assert.ok(source.includes('const radius=34+b.explosive*13'), 'explosive rounds have scalable area damage');
+assert.ok(source.includes('const radius=(34+b.explosive*13)*(b.evolvedNovaFan?1.45:1)'), 'explosive rounds have scalable area damage and Nova Fan evolution');
 assert.ok(source.includes('Math.min(2,upgrades.spread+1)'), 'spread upgrade is capped at two levels');
 assert.ok(source.includes('Math.min(3,upgrades.explosive+1)'), 'explosive upgrade is capped at three levels');
 assert.ok(source.includes('upgrades.chain=Math.min(3,upgrades.chain+1)'), 'chain lightning upgrade has three levels');
