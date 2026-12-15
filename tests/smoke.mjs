@@ -67,7 +67,7 @@ assert.ok(source.includes('const step=e.comboStep%3'), 'final boss uses a staged
 assert.ok(source.includes('e.nextAttackDelay=.62'), 'combo attacks are chained with deliberate timing');
 assert.ok(source.includes('e.nextAttackDelay=1.65'), 'final combo has a recovery window');
 assert.ok(source.includes("bossCinematics.push({x:e.x,y:e.y,c:e.c"), 'boss defeat starts a persistent cinematic');
-assert.ok(source.includes("RIFT CORE COLLAPSED"), 'boss defeat cinematic has a collapse title');
+assert.ok(source.includes("(fx.sigil||'RIFT')+' SIGIL · CORE COLLAPSED'"), 'boss defeat cinematic names its collapsing sigil');
 assert.ok(source.includes("FINAL THREAT"), 'final boss entrance has a title card');
 assert.ok(source.includes('bossCinematics[i].life-=dt'), 'boss defeat animation advances independently');
 
