@@ -257,7 +257,7 @@ assert.ok(source.includes("e.guardUntil>time?.62:1"), "combat regression guard: 
 assert.ok(source.includes("ctx.globalAlpha=e.phaseAlpha||1"), "combat regression guard: ctx.globalAlpha=e.phaseAlpha||1");
 assert.ok(source.includes("savedBySecondWind?2:.7+upgrades.phase*.18"), "combat quality fix: savedBySecondWind?2:.7+upgrades.phase*.18");
 assert.ok(source.includes("playerSlow=Math.max(0,playerSlow-dt)"), "combat quality fix: playerSlow=Math.max(0,playerSlow-dt)");
-assert.ok(source.includes("if(upgrades.pulse>0){pulseClock-=dt"), "combat quality fix: if(upgrades.pulse>0){pulseClock-=dt");
+assert.ok(source.includes("if(upgrades.pulse>0&&mode==='playing'){pulseClock-=dt"), "combat quality fix: pulse runs only during active play");
 assert.ok(source.includes("ricochets:upgrades.ricochet"), "combat quality fix: ricochets:upgrades.ricochet");
 assert.ok(source.includes("shotCount%5===0"), "combat quality fix: shotCount%5===0");
 assert.ok(source.includes("Math.min(34,18+Math.floor(wave*1.2))"), "combat quality fix: Math.min(34,18+Math.floor(wave*1.2))");
