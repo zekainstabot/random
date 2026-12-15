@@ -29,7 +29,7 @@ assert.ok(source.includes('Math.min(3,upgrades.explosive+1)'), 'explosive upgrad
 assert.ok(source.includes('upgrades.chain=Math.min(3,upgrades.chain+1)'), 'chain lightning upgrade has three levels');
 assert.ok(source.includes('const hit=new Set([e])'), 'chain lightning tracks already-hit enemies');
 assert.ok(source.includes('125+upgrades.chain*35'), 'chain lightning reach scales with upgrade level');
-assert.ok(source.includes("burst(next.x,next.y,'#78f7ff',7,65)"), 'chain lightning has a visible arc impact effect');
+assert.ok(source.includes("burst(next.x,next.y,'#78f7ff',9,78)"), 'chain lightning has a visible arc impact effect');
 
 for (const id of ['tutorial','tutorial-open','tutorial-continue','tutorial-skip','daily-panel','daily-claim','daily-collect','daily-close','boss-hud','boss-health','boss-name','boss-percent']) {
   assert.ok(html.includes('id="' + id + '"'), 'new pilot experience UI: ' + id);
