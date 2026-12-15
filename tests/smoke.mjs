@@ -304,3 +304,14 @@ assert.ok(source.includes("phase===3?1.12:.9"), "enemy tactics regression: guard
 assert.ok(source.includes("phase===1?10:phase===2?14:18"), "enemy tactics regression: colossus phase radial");
 assert.ok(source.includes("if(e.phase>=2&&foes.length<26)spawnEnemy()"), "enemy tactics regression: bounded swarm reinforcement");
 assert.ok(source.includes("e.phase===3?2.5:2"), "enemy tactics regression: inferno final phase scaling");
+
+
+// Combat visual polish regression checks.
+assert.ok(source.includes('let impactRings=[],hazards=[]'), 'impact ring effects have a dedicated bounded collection');
+assert.ok(source.includes('if(impactRings.length<18)'), 'impact rings are capped for mobile performance');
+assert.ok(source.includes('particles.length<220'), 'particle bursts are capped for mobile performance');
+assert.ok(source.includes('impactRings[i].life-=dt'), 'impact rings expire during the update loop');
+assert.ok(source.includes('e.hitFlash=.11'), 'direct hits trigger a brief enemy flash');
+assert.ok(source.includes("ctx.strokeStyle=e.hitFlash>0?'#ffffff':e.c"), 'hit flash is visible in enemy rendering');
+assert.ok(source.includes('ctx.moveTo(p.x-p.vx*.025,p.y-p.vy*.025)'), 'particles render with short motion streaks');
+assert.ok(source.includes('8+progress*ring.limit'), 'impact rings expand over their lifetime');
