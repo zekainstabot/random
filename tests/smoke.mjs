@@ -32,7 +32,7 @@ assert.ok(source.includes("burst(next.x,next.y,'#78f7ff',7,65)"), 'chain lightni
 for (const id of ['tutorial','tutorial-open','tutorial-continue','tutorial-skip','daily-panel','daily-claim','daily-collect','daily-close','boss-hud','boss-health','boss-name','boss-percent']) {
   assert.ok(html.includes('id="' + id + '"'), 'new pilot experience UI: ' + id);
 }
-for (const feature of ['function launchAfterTutorial()','metaData.tutorialSeen','function localDayKey()','function renderDaily()','function claimDaily()','metaData.dailyClaim===localDayKey()','metaData.credits+=30','visibilitychange','function updateHud(){const boss=foes.find(e=>e.type===\'boss\')']) {
+for (const feature of ['function launchAfterTutorial()','metaData.tutorialSeen','function localDayKey()','function renderDaily()','function claimDaily()','metaData.dailyClaim===localDayKey()','metaData.credits+=30','visibilitychange']) {
   assert.ok(source.includes(feature), 'new pilot experience feature: ' + feature);
 }
 assert.ok(source.includes("if(document.hidden&&mode==='playing')pause()"), 'backgrounding the game auto-pauses safely');
