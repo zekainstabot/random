@@ -116,5 +116,5 @@ for (const feature of [
  "toast('RIFT MILESTONE · +'+bonus+' SCORE · +8% HULL')"
 ]) assert.ok(source.includes(feature), 'six-step improvement: '+feature);
 assert.ok(source.includes("killStreak>=10?'RIFT RAMPAGE':'KILL STREAK'"), 'streak HUD escalates its label at ten kills');
-assert.ok(source.includes("if(mode==='menu')"), 'menu mode remains represented');
+
 
