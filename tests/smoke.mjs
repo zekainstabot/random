@@ -271,3 +271,8 @@ assert.ok(html.includes('position:relative;overflow-x:hidden'), 'panels preserve
 assert.ok(!html.includes('}}\\n@media(max-width:520px)'), 'responsive media query is separated by real CSS whitespace');
 assert.ok(source.includes('ctx.moveTo(b.x-b.vx/speed*15,b.y-b.vy/speed*15)'), 'hostile projectiles have directional trails');
 assert.ok(source.includes('ctx.moveTo(b.x-b.vx/speed*13,b.y-b.vy/speed*13)'), 'player projectiles have directional trails');
+assert.ok(source.includes('e.contactLock=Math.max(0,(e.contactLock||0)-dt)'), 'enemy contact cooldown prevents repeated collision damage');
+assert.ok(source.includes('if(e.hp>0&&e.contactLock<=0&&dist(e,player)<e.r+player.r)'), 'only living enemies outside contact cooldown can collide');
+assert.ok(source.includes('e.x=clamp(player.x+Math.cos(pushAngle)*pushDistance'), 'contact collision pushes enemies away instead of deleting them');
+assert.ok(source.includes('e.contactLock=.85'), 'enemy contact has a short recovery window');
+assert.ok(!source.includes("damagePlayer(e.type==='boss'?25:e.type==='brute'||e.type==='bulwark'?18:e.type==='stinger'?12:8);e.hp=0"), 'player contact no longer destroys enemies or bosses');
