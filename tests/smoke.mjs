@@ -397,7 +397,7 @@ assert.ok(source.includes("let moveAngle=enemyTacticalAngle(e,a+wiggle);"), "ene
 
 
 assert.ok(source.includes("const step=(e.patternStep||0)%10"), "boss signatures: ten-pattern cycle");
-assert.ok(source.includes("if(phase>=2){"), "boss signatures: unlock in later phases");
+assert.ok(source.includes("if(phase>=2&&((e.volleyCount=(e.volleyCount||0)+1)%2===0)){"), "boss signatures: later-phase patterns alternate to leave recovery windows");
 assert.ok(source.includes("emit(base+i*.24,275,4.2,7)"), "boss signature 1: focused triple");
 assert.ok(source.includes("rot+i*Math.PI/4"), "boss signature 2: rotating octet");
 assert.ok(source.includes("emit(base+i*Math.PI/2,225,5,8)"), "boss signature 3: cross burst");
@@ -425,3 +425,63 @@ assert.ok(source.includes("if(u.id==='health')return hp<85"), "upgrade selection
 assert.ok(source.includes("if(u.id==='secondWind')return upgrades.secondWind===0"), "upgrade selection avoids an already-owned Second Wind");
 assert.ok(source.includes("const j=Math.floor(Math.random()*(i+1))"), "upgrade selection uses unbiased Fisher-Yates shuffle");
 assert.ok(source.includes("if(hp<40&&upgradeAvailable(upgradePool.find(u=>u.id==='health'))"), "upgrade selection prioritizes repair at critical hull");
+
+
+// Fifty-step quality pass: balance, collision safety, performance and accessibility.
+const qualityChecks=[
+ "apply:()=>upgrades.pierce=Math.min(5,upgrades.pierce+1)",
+ "apply:()=>upgrades.damage=Math.min(3.2,upgrades.damage*1.35)",
+ "apply:()=>upgrades.rate=Math.min(3.2,upgrades.rate*1.22)",
+ "apply:()=>upgrades.speed=Math.min(2.2,upgrades.speed*1.15)",
+ "apply:()=>upgrades.magnet=Math.min(4,upgrades.magnet*1.45)",
+ "upgrades.rate=Math.min(3.2,upgrades.rate*1.1)",
+ "drones:3,shields:3",
+ "if(u.id==='damage')return upgrades.damage<3.2",
+ "if(u.id==='rate')return upgrades.rate<3.2",
+ "if(u.id==='speed')return upgrades.speed<2.2",
+ "if(u.id==='magnet')return upgrades.magnet<4",
+ "upgrades.damage=Math.min(3.2,upgrades.damage*1.12)",
+ "upgrades.rate=Math.min(3.2,upgrades.rate*1.12)",
+ "upgrades.pierce=Math.min(5,upgrades.pierce+1)",
+ "upgrades.magnet=Math.min(4,upgrades.magnet*1.25)",
+ "['overdrive',()=>{upgrades.rate=Math.min(3.2,upgrades.rate*1.08)}]",
+ "b.lastTarget=e;let directDamage=",
+ "player.vx*=slow;player.vy*=slow",
+ "addEventListener('blur',()=>{keys={};pointer.active=false})",
+ "if(!target)return;shotCount++;playTone(",
+ "particles.length<220",
+ "e.hp>0&&dist(e,player)<e.r+player.r+12",
+ "e.hp>0&&dist(e,player)<180",
+ "e.hp>0&&dist(e,player)<125",
+ "if(e.type==='sniper'&&e.hp>0)",
+ "for(const ally of foes){if(ally===e||ally.type==='boss'||dist(ally,e)>=112)continue;",
+ "function safeHazardPosition()",
+ "if(upgrades.pulse>0&&mode==='playing')",
+ "Math.min(1.2,upgrades.regen*.12)",
+ "Math.min(3.2,.8+upgrades.burn*.45)",
+ "Math.min(2.6,.55+upgrades.venom*.4)",
+ "if(u.id==='overclock')return upgrades.overclock<4&&upgrades.rate<3.2",
+ "id:'coreSurge',ico:'✦',name:'CORE SURGE'",
+ "b.type='button';b.className='upgrade';b.setAttribute('aria-label',u.name+'. '+u.desc)",
+ "function selectMissions(){const pool=missionPool.slice();for(let i=pool.length-1;i>0;i--)",
+ "if(phase>=2&&((e.volleyCount=(e.volleyCount||0)+1)%2===0)){",
+ "const point=warning||safeHazardPosition()",
+ "const point=safeHazardPosition();hazardWarning={x:point.x,y:point.y",
+ "amount=Math.max(0,Number(amount)||0);if(!amount||invuln>0",
+ "if(coN&&(e.type==='drone'||e.type==='swarmlet'||e.type==='stinger'))",
+ "let tx=Math.cos(baseAngle),ty=Math.sin(baseAngle);",
+ "DPR=Math.min(devicePixelRatio||1,innerWidth<600?1.5:2)",
+ "role='status' aria-live='polite' aria-atomic='true'",
+ "role='progressbar' aria-label='Boss health'",
+ "bh.setAttribute('aria-valuenow',String(pct))",
+ "aria-controls='mission-panel' aria-expanded='false'",
+ "setAttribute('aria-expanded',String(open))",
+ "aria-pressed='false'",
+ "$('pause').setAttribute('aria-pressed','true')",
+ "$('pause').setAttribute('aria-pressed','false')",
+ "upgrades.rate=Math.min(3.2,upgrades.rate*1.18)",
+ "upgrades.speed=Math.min(2.2,upgrades.speed*1.12)",
+ "upgrades.damage=Math.min(3.2,upgrades.damage*1.1)"
+];
+assert.ok(qualityChecks.length===50,"quality pass contains exactly 50 regression checks");
+for(let i=0;i<qualityChecks.length;i++)assert.ok(source.includes(qualityChecks[i]),"50-step quality regression "+(i+1)+": "+qualityChecks[i]);
