@@ -377,7 +377,7 @@ assert.ok(source.includes("clamp(h.life/1.1,0,1)"), "stage regression: hazard ex
 assert.ok(source.includes("function enemyTacticalAngle(e,baseAngle)"), "enemy tactics: shared role steering");
 assert.ok(source.includes("const ix=px+(player.vx||0)*lead"), "enemy tactics: stinger player interception");
 assert.ok(source.includes("const tangent=Math.atan2(py-e.y,px-e.x)+side*Math.PI*.5"), "enemy tactics: hunter flanking orbit");
-assert.ok(source.includes("if(d<82){cx+=ally.x;cy+=ally.y;n++}"), "enemy tactics: swarmlet cohesion and separation");
+assert.ok(source.includes("ally.type!=='swarmlet')continue;const dx=ally.x-e.x,dy=ally.y-e.y,d=Math.hypot(dx,dy)"), "enemy tactics: swarmlet cohesion and separation");
 assert.ok(source.includes("const desired=e.type==='bulwark'?118:82"), "enemy tactics: heavy unit spacing");
 assert.ok(source.includes("let moveAngle=enemyTacticalAngle(e,a+wiggle);"), "enemy tactics: steering integrated into movement");
 
