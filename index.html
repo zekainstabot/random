@@ -40,7 +40,7 @@ h1 em{font-style:normal;color:var(--cyan)}
 .meta{display:flex;justify-content:center;gap:22px;margin-top:24px;color:#7785a8;font-size:12px;letter-spacing:.06em}
 .meta b{color:#d8e6ff;font-family:Orbitron,sans-serif;font-size:13px;display:block;margin-top:4px}
 .store-toggle{pointer-events:auto;border:1px solid #ff4e9b55;background:#21102be8;color:#ffd2e7;border-radius:10px;padding:8px 11px;font:700 11px Orbitron,sans-serif;letter-spacing:.06em;margin:8px 0 0 5px}
-.store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:17px 0;max-height:48vh;overflow:auto}
+.progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0;max-height:42vh;overflow:auto}.progress-card{border:1px solid #ffffff20;background:#ffffff08;border-radius:12px;padding:11px;text-align:left}.progress-card.done{border-color:#62f5ff75;box-shadow:inset 0 0 18px #62f5ff0b}.progress-card b{font:700 10px Orbitron,sans-serif;color:#eaf1ff}.progress-card small{display:block;color:#9eaccb;font-size:12px;min-height:30px;margin:5px 0}.progress-card button{width:100%;border:1px solid #ffd36a66;background:#2a2110;color:#ffe4a3;border-radius:8px;padding:7px 3px;font:700 10px Orbitron,sans-serif}.record-list{margin:12px 0;text-align:left;border-top:1px solid #ffffff20}.record-row{display:flex;justify-content:space-between;padding:7px 3px;border-bottom:1px solid #ffffff12;color:#cbd7f4;font-size:13px}.record-row strong{font-family:Orbitron,sans-serif;color:#62f5ff;font-size:11px}.progress-subhead{font:700 11px Orbitron,sans-serif;letter-spacing:.1em;color:#9a78ff;margin:15px 0 7px}.store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:17px 0;max-height:48vh;overflow:auto}
 .store-item{border:1px solid #ffffff20;background:#ffffff08;border-radius:13px;padding:12px 9px;text-align:left}
 .store-swatch{height:34px;border-radius:9px;margin-bottom:9px;box-shadow:0 0 18px currentColor}
 .store-item b{display:block;color:#eaf1ff;font:700 11px Orbitron,sans-serif}
@@ -88,11 +88,12 @@ h1 em{font-style:normal;color:var(--cyan)}
   <div class="eyebrow">A SURVIVAL ARCADE EXPERIENCE</div>
   <h1>NEON<br><em>RIFT</em></h1>
   <p class="subtitle">The rift is open. Pilot your ship, outlast the swarm, and evolve into something unstoppable.</p>
-  <button class="primary" id="start">ENTER THE RIFT</button><br><button class="secondary" id="store-open">✦ SHIP HANGAR</button>
+  <button class="primary" id="start">ENTER THE RIFT</button><br><button class="secondary" id="store-open">✦ SHIP HANGAR</button><br><button class="secondary" id="progress-open">★ PILOT RECORDS</button>
   <div class="meta"><div>BEST SCORE<b id="best">000000</b></div><div>CONTROLS<b>TOUCH / WASD</b></div></div>
  </div>
 </div>
 <div class="overlay hidden" id="store"><div class="panel"><div class="eyebrow">PILOT CUSTOMIZATION</div><h1 style="font-size:clamp(25px,6vw,36px)">SHIP <em>HANGAR</em></h1><p class="subtitle" style="margin-bottom:8px">Unlock and equip permanent hull finishes and engine trails.</p><div class="store-balance" id="store-balance">0 RIFT CREDITS</div><div class="store-grid" id="store-items"></div><button class="secondary" id="store-close">BACK TO MENU</button></div></div>
+<div class="overlay hidden" id="progress"><div class="panel"><div class="eyebrow">PILOT LEGACY</div><h1 style="font-size:clamp(25px,6vw,36px)">PILOT <em>RECORDS</em></h1><p class="subtitle" style="margin-bottom:8px">Permanent achievements and your best local runs.</p><div class="store-balance" id="progress-balance">0 RIFT CREDITS</div><div class="progress-subhead">ACHIEVEMENTS</div><div class="progress-grid" id="achievement-list"></div><div class="progress-subhead">LOCAL TOP RUNS · THIS DEVICE</div><div class="record-list" id="record-list"></div><button class="secondary" id="progress-close">BACK TO MENU</button></div></div>
 <div class="overlay hidden" id="upgrade">
  <div class="panel">
   <div class="eyebrow">CORE EVOLUTION DETECTED</div>
@@ -115,10 +116,10 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),shield:$('shield'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
 let W=0,H=0,DPR=1,last=0,mode='menu',time=0,score=0,wave=1,hp=100,xp=0,level=1,need=8,shake=0,flash=0;
-let missionState=[],missionTick=0,metaData={version:1,kills:0,bosses:0,shards:0,runs:0,bestWave:1,credits:0,claimed:[],cosmetics:{owned:["hull-cyan","trail-cyan"],hull:"hull-cyan",trail:"trail-cyan"}};let player,bullets=[],hostileBullets=[],foes=[],orbs=[],particles=[],stars=[],bossCinematics=[],bossIntro=null,keys={},pointer={x:0,y:0,active:false},spawnClock=0,fireClock=0,droneClock=0,invuln=0,toastClock=0,bossWaveSpawned=0;
+let missionState=[],missionTick=0,metaData={version:1,kills:0,bosses:0,shards:0,runs:0,bestWave:1,credits:0,claimed:[],achievementClaims:[],records:[],bestScore:0,cosmetics:{owned:["hull-cyan","trail-cyan"],hull:"hull-cyan",trail:"trail-cyan"}};let player,bullets=[],hostileBullets=[],foes=[],orbs=[],particles=[],stars=[],bossCinematics=[],bossIntro=null,keys={},pointer={x:0,y:0,active:false},spawnClock=0,fireClock=0,droneClock=0,invuln=0,toastClock=0,bossWaveSpawned=0;
 let upgrades={damage:1,rate:1,speed:1,magnet:1,health:0,pierce:0,drones:0,shields:0,spread:0,explosive:0,chain:0,evolved:{novaFan:false,stormArray:false,bombardDrones:false}};
 const bestKey='neonrift-best-v1',metaKey='neonRiftMetaV1';
-function loadMeta(){try{const raw=JSON.parse(localStorage.getItem(metaKey)||'null');if(raw&&raw.version===1)metaData={...metaData,...raw,claimed:Array.isArray(raw.claimed)?raw.claimed:[],cosmetics:{...metaData.cosmetics,...(raw.cosmetics||{}),owned:Array.isArray(raw.cosmetics?.owned)?raw.cosmetics.owned:metaData.cosmetics.owned}}}catch(_){metaData={version:1,kills:0,bosses:0,shards:0,runs:0,bestWave:1,credits:0,claimed:[]}}}
+function loadMeta(){try{const raw=JSON.parse(localStorage.getItem(metaKey)||'null');if(raw&&raw.version===1)metaData={...metaData,...raw,claimed:Array.isArray(raw.claimed)?raw.claimed:[],achievementClaims:Array.isArray(raw.achievementClaims)?raw.achievementClaims:[],records:Array.isArray(raw.records)?raw.records:[],bestScore:Math.max(Number(raw.bestScore)||0,0),cosmetics:{...metaData.cosmetics,...(raw.cosmetics||{}),owned:Array.isArray(raw.cosmetics?.owned)?raw.cosmetics.owned:metaData.cosmetics.owned}}}catch(_){metaData={version:1,kills:0,bosses:0,shards:0,runs:0,bestWave:1,credits:0,claimed:[]}}}
 function saveMeta(){try{localStorage.setItem(metaKey,JSON.stringify(metaData))}catch(_){}}
 loadMeta();if(metaData.claimed.includes('violet-trail')&&!metaData.cosmetics.owned.includes('trail-violet')){metaData.cosmetics.owned.push('trail-violet');saveMeta()}
 const missionPool=[{id:'kills',name:'SWARM BREAKER',desc:'Destroy 35 enemies',goal:35},{id:'boss',name:'GIANT SLAYER',desc:'Defeat 1 Rift boss',goal:1},{id:'shards',name:'ENERGY HUNTER',desc:'Collect 18 energy shards',goal:18},{id:'survive',name:'STAY ALIVE',desc:'Survive for 120 seconds',goal:120},{id:'wave',name:'FRONTIER PUSH',desc:'Reach wave 4',goal:4}];
@@ -127,6 +128,38 @@ function renderMissions(){const list=$('mission-list');if(!list)return;list.inne
 function missionEvent(id,n=1){for(const m of missionState){if(m.id!==id||m.done)continue;m.progress=Math.min(m.goal,m.progress+n);if(m.progress>=m.goal){m.done=true;metaData.credits+=25;score+=250;toast('DIRECTIVE COMPLETE · +25 CREDITS');saveMeta()}}renderMissions()}
 function selectMissions(){missionState=missionPool.slice().sort(()=>Math.random()-.5).slice(0,3).map(m=>({...m,progress:0,done:false}));renderMissions()}
 function updateLifetime(id,n=1){metaData[id]=(metaData[id]||0)+n;if(metaData.kills>=100&&!metaData.claimed.includes('violet-trail')){metaData.claimed.push('violet-trail');metaData.cosmetics.owned.push('trail-violet');metaData.credits+=100;toast('PERMANENT UNLOCK · VIOLET TRAIL')}if(metaData.bosses>=10&&!metaData.claimed.includes('aegis-start')){metaData.claimed.push('aegis-start');metaData.credits+=150;toast('PERMANENT UNLOCK · START SHIELD')}saveMeta();renderMissions()}
+const achievementCatalog=[
+{id:'first-run',name:'FIRST FLIGHT',desc:'Complete your first run.',goal:1,reward:20,value:()=>metaData.runs},
+{id:'century',name:'CENTURY CLUB',desc:'Destroy 100 enemies across all runs.',goal:100,reward:50,value:()=>metaData.kills},
+{id:'boss-hunter',name:'BOSS HUNTER',desc:'Defeat 10 Rift bosses.',goal:10,reward:75,value:()=>metaData.bosses},
+{id:'shard-hoarder',name:'SHARD HOARDER',desc:'Collect 100 energy shards.',goal:100,reward:50,value:()=>metaData.shards},
+{id:'wave-ten',name:'DEEP RIFT',desc:'Reach wave 10 in a run.',goal:10,reward:60,value:()=>metaData.bestWave},
+{id:'veteran',name:'VETERAN PILOT',desc:'Start 10 runs.',goal:10,reward:50,value:()=>metaData.runs},
+{id:'six-figures',name:'SIX FIGURES',desc:'Set a best score of 100,000.',goal:100000,reward:100,value:()=>metaData.bestScore},
+{id:'collector',name:'FULL HANGAR',desc:'Own every hull and engine trail.',goal:7,reward:100,value:()=>metaData.cosmetics.owned.length}
+];
+function achievementDone(a){return a.value()>=a.goal}
+function renderAchievements(){
+ const list=$('achievement-list');if(!list)return;
+ $('progress-balance').textContent=metaData.credits+' RIFT CREDITS';
+ list.innerHTML='';
+ for(const a of achievementCatalog){
+  const done=achievementDone(a),claimed=metaData.achievementClaims.includes(a.id),value=Math.min(a.goal,a.value());
+  const card=document.createElement('div');card.className='progress-card'+(done?' done':'');
+  card.innerHTML='<b>'+a.name+'</b><small>'+a.desc+'</small><small>'+(done?'COMPLETED':value.toLocaleString()+'/'+a.goal.toLocaleString())+' · '+a.reward+' CREDITS</small><button '+(!done||claimed?'disabled':'')+'>'+(claimed?'CLAIMED':done?'CLAIM REWARD':'IN PROGRESS')+'</button>';
+  card.querySelector('button').addEventListener('click',()=>{if(!achievementDone(a)||metaData.achievementClaims.includes(a.id))return;metaData.achievementClaims.push(a.id);metaData.credits+=a.reward;saveMeta();renderAchievements();toast(a.name+' · +'+a.reward+' CREDITS')});
+  list.appendChild(card);
+ }
+ const records=$('record-list');records.innerHTML='';
+ if(!metaData.records.length)records.innerHTML='<div class="record-row">No runs recorded yet.</div>';
+ metaData.records.forEach((r,i)=>{const row=document.createElement('div');row.className='record-row';row.innerHTML='<span>#'+(i+1)+' · WAVE '+r.wave+'</span><strong>'+fmt(r.score)+'</strong>';records.appendChild(row)});
+}
+function openProgress(){renderAchievements();$('progress').classList.remove('hidden')}
+function recordRun(){
+ const run={score:Math.floor(score),wave:wave};
+ metaData.records=[run,...(Array.isArray(metaData.records)?metaData.records:[])].sort((a,b)=>b.score-a.score).slice(0,5);
+ metaData.bestScore=Math.max(Number(metaData.bestScore)||0,score);
+}
 const cosmeticCatalog=[{id:'hull-cyan',type:'hull',name:'CYAN CORE',desc:'Standard issue hull',cost:0,color:'#62f5ff'},{id:'hull-violet',type:'hull',name:'VOID AMETHYST',desc:'Deep violet armor finish',cost:75,color:'#b28aff'},{id:'hull-crimson',type:'hull',name:'CRIMSON EDGE',desc:'Hot red combat plating',cost:140,color:'#ff4e9b'},{id:'hull-gold',type:'hull',name:'SOLAR GOLD',desc:'Rare golden hull finish',cost:240,color:'#ffd36a'},{id:'trail-cyan',type:'trail',name:'ION STREAM',desc:'Classic cyan engine trail',cost:0,color:'#62f5ff'},{id:'trail-violet',type:'trail',name:'VIOLET RIFT',desc:'Purple plasma engine trail',cost:100,color:'#b28aff'},{id:'trail-ember',type:'trail',name:'EMBER WAKE',desc:'Burning orange engine trail',cost:160,color:'#ff9b55'}];
 function renderShop(){const list=$('store-items');if(!list)return;$('store-balance').textContent=metaData.credits+' RIFT CREDITS';list.innerHTML='';for(const item of cosmeticCatalog){const owned=metaData.cosmetics.owned.includes(item.id),equipped=metaData.cosmetics[item.type]===item.id;const card=document.createElement('div');card.className='store-item';card.innerHTML='<div class="store-swatch" style="background:'+item.color+';color:'+item.color+'"></div><b>'+item.name+'</b><small>'+item.desc+'</small><button data-cosmetic="'+item.id+'">'+(equipped?'EQUIPPED':owned?'EQUIP':item.cost+' CREDITS')+'</button>';const btn=card.querySelector('button');btn.disabled=equipped;btn.addEventListener('click',()=>{if(owned){metaData.cosmetics[item.type]=item.id;saveMeta();renderShop();return}if(metaData.credits<item.cost){toast('NOT ENOUGH RIFT CREDITS');return}metaData.credits-=item.cost;metaData.cosmetics.owned.push(item.id);metaData.cosmetics[item.type]=item.id;saveMeta();renderShop();toast(item.name+' UNLOCKED')});list.appendChild(card)}}
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -140,7 +173,7 @@ function reset(){score=0;wave=1;hp=100;xp=0;level=1;need=8;time=0;shake=0;flash=
 function start(){reset();mode='playing';ui.menu.classList.add('hidden');ui.over.classList.add('hidden');ui.pause.classList.add('hidden');ui.upgrade.classList.add('hidden');$('hint').innerHTML='MOVE · AUTO FIRE<br>Collect energy shards to evolve';last=performance.now();requestAnimationFrame(loop)}
 function pause(){if(mode!=='playing')return;mode='paused';ui.pause.classList.remove('hidden')}
 function resume(){if(mode!=='paused')return;mode='playing';ui.pause.classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
-function end(){mode='over';metaData.bestWave=Math.max(metaData.bestWave,wave);saveMeta();renderMissions();const completed=missionState.filter(m=>m.done).length;const b=Math.max(best(),score);localStorage.setItem(bestKey,b);$('final-score').textContent=fmt(score);$('final-best').textContent=fmt(b);$('result').textContent='Wave '+wave+' · Level '+level+' · Directives '+completed+'/3 completed. Lifetime kills: '+metaData.kills+'.';ui.over.classList.remove('hidden');ui.best.textContent=fmt(b)}
+function end(){mode='over';metaData.bestWave=Math.max(metaData.bestWave,wave);recordRun();saveMeta();renderAchievements();renderMissions();const completed=missionState.filter(m=>m.done).length;const b=Math.max(best(),score);localStorage.setItem(bestKey,b);$('final-score').textContent=fmt(score);$('final-best').textContent=fmt(b);$('result').textContent='Wave '+wave+' · Level '+level+' · Directives '+completed+'/3 completed. Lifetime kills: '+metaData.kills+'.';ui.over.classList.remove('hidden');ui.best.textContent=fmt(b)}
 function spawnBoss(){bossWaveSpawned=wave;const edge=Math.floor(Math.random()*4);let x=edge===0?rand(70,W-70):edge===1?W+45:edge===2?rand(70,W-70):-45;let y=edge===0?-45:edge===1?rand(100,H-100):edge===2?H+45:rand(100,H-100);const bossKind=wave%15===0?'colossus':wave%10===0?'warden':'guardian';const max=34+wave*5;const colors={guardian:'#ff4e9b',warden:'#62f5ff',colossus:'#b28aff'};foes.push({x,y,r:bossKind==='colossus'?43:34,hp:max,max,s:bossKind==='colossus'?15:22+wave*.35,v:250,c:colors[bossKind],value:250+wave*8,type:'boss',bossKind,attackClock:1.1,phase:1,phaseFlash:0,warningClock:0,warningAngle:0,comboStep:0});if(bossKind==='colossus')bossIntro={name:'VOID COLOSSUS',life:2.8,max:2.8};toast(bossKind.toUpperCase()+' DETECTED')}
 function spawnEnemy(){if(wave%5===0&&bossWaveSpawned!==wave){spawnBoss();return}const edge=Math.floor(Math.random()*4);let x,y;if(edge===0){x=rand(0,W);y=-30}else if(edge===1){x=W+30;y=rand(60,H)}else if(edge===2){x=rand(0,W);y=H+30}else{x=-30;y=rand(60,H)}const roll=Math.random(),type=roll<.68?'drone':roll<.9?'stinger':'brute';const scale=1+Math.min(wave*.075,1.8);const data=type==='drone'?{r:11,hp:1,s:rand(42,58),v:10,c:'#ff548e',value:10}:type==='stinger'?{r:8,hp:1,s:rand(82,108),v:7,c:'#ffb45c',value:16}:{r:19,hp:Math.ceil(3*scale),s:rand(24,33),v:28,c:'#a58aff',value:30};foes.push({x,y,...data,hp:Math.ceil(data.hp*scale),max:Math.ceil(data.hp*scale),type,phase:rand(0,7)})}
 function bossPhaseUpdate(e,dt){
@@ -245,7 +278,7 @@ canvas.addEventListener('pointermove',e=>{if(pointer.active)pointer={...pointerP
 canvas.addEventListener('pointerup',()=>pointer.active=false);canvas.addEventListener('pointercancel',()=>pointer.active=false);
 addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='Escape'||e.key==='p'){if(mode==='playing')pause();else if(mode==='paused')resume()}});
 addEventListener('keyup',e=>keys[e.key]=false);
-$('mission-toggle').addEventListener('click',()=>{$('mission-panel').classList.toggle('hidden')});$('store-open').addEventListener('click',()=>{renderShop();$('store').classList.remove('hidden')});$('store-close').addEventListener('click',()=>{$('store').classList.add('hidden')});$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('pause').addEventListener('click',pause);$('resume').addEventListener('click',resume);
+$('mission-toggle').addEventListener('click',()=>{$('mission-panel').classList.toggle('hidden')});$('store-open').addEventListener('click',()=>{renderShop();$('store').classList.remove('hidden')});$('store-close').addEventListener('click',()=>{$('store').classList.add('hidden')});$('progress-open').addEventListener('click',openProgress);$('progress-close').addEventListener('click',()=>{$('progress').classList.add('hidden')});$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('pause').addEventListener('click',pause);$('resume').addEventListener('click',resume);
 ui.best.textContent=fmt(best());draw();
 })();
 </script>
