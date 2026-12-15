@@ -126,7 +126,7 @@ for (const id of ['dash-button','dash-cooldown','wave-countdown','wavebar']) {
 }
 for (const feature of [
  'function activateDash()',
- 'dashCooldown=5',
+ 'dashCooldown=Math.max(1.5,5-upgrades.capacitor*.6)',
  'dashTimer=.17',
  'invuln=Math.max(invuln,.28)',
  "if(dashTimer>0){player.vx=dashVX;player.vy=dashVY}",
