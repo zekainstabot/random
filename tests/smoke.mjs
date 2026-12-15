@@ -111,10 +111,11 @@ for (const feature of [
  "killStreak%5===0",
  "if(streakClock<=0){killStreak=0",
  "document.querySelector('.hud').classList.toggle('critical',hp<=25)",
- "function pause(){if(mode!=='playing')return;mode='paused';$('pause-summary').textContent=""",
  "wave%5===0){const bonus=wave*100;score+=bonus;hp=Math.min(100,hp+8)",
  "toast('RIFT MILESTONE · +'+bonus+' SCORE · +8% HULL')"
 ]) assert.ok(source.includes(feature), 'six-step improvement: '+feature);
 assert.ok(source.includes("killStreak>=10?'RIFT RAMPAGE':'KILL STREAK'"), 'streak HUD escalates its label at ten kills');
 
 
+
+assert.ok(source.includes("$('pause-summary').textContent='WAVE '"), 'pause screen shows the current run summary');
