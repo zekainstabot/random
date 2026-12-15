@@ -262,3 +262,7 @@ assert.ok(source.includes("ricochets:upgrades.ricochet"), "combat quality fix: r
 assert.ok(source.includes("shotCount%5===0"), "combat quality fix: shotCount%5===0");
 assert.ok(source.includes("Math.min(34,18+Math.floor(wave*1.2))"), "combat quality fix: Math.min(34,18+Math.floor(wave*1.2))");
 assert.ok(source.includes("hostileBullets.length<72"), "combat quality fix: hostileBullets.length<72");
+assert.ok(html.includes('max-height:calc(100dvh - 28px)'), 'menus remain scrollable on short mobile screens');
+assert.ok(source.includes('const flameLen=(dashTimer>0?34:18)+Math.sin(time*32)*4'), 'ship thruster responds to movement and dash');
+assert.ok(source.includes('(34+wave*4.4)*sigilScale'), 'boss health growth is softened at later waves');
+assert.ok(source.includes('Math.max(.28,1.12-wave*.038)'), 'enemy spawn pacing has a less aggressive late-wave floor');
