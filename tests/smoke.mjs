@@ -11,7 +11,7 @@ new Script(source);
 for (const id of ['game', 'menu', 'upgrade', 'pause-screen', 'over', 'start', 'again', 'pause', 'resume']) {
   assert.ok(html.includes('id="' + id + '"'), 'required UI element: ' + id);
 }
-for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'drones', 'droneClock', 'damageScale', 'shields', 'spread', 'explosive', 'FAN ARRAY', 'NOVA ROUNDS', 'chain', 'ARC CONDUCTOR', 'ORBITAL DRONE', 'AEGIS SHIELD', 'showUpgrades', 'damagePlayer', 'localStorage', 'pointerdown', 'keydown']) {
+for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'drones', 'droneClock', 'damageScale', 'shields', 'spread', 'explosive', 'FAN ARRAY', 'NOVA ROUNDS', 'chain', 'ARC CONDUCTOR', 'evolved', 'NOVA FAN', 'STORM ARRAY', 'BOMBARD DRONES', 'ORBITAL DRONE', 'AEGIS SHIELD', 'showUpgrades', 'damagePlayer', 'localStorage', 'pointerdown', 'keydown']) {
   assert.ok(source.includes(feature), 'required gameplay feature: ' + feature);
 }
 assert.ok(source.includes("wave%15===0?'colossus'"), 'Colossus boss pattern exists');
@@ -29,3 +29,12 @@ assert.ok(source.includes('const hit=new Set([e])'), 'chain lightning tracks alr
 assert.ok(source.includes('125+upgrades.chain*35'), 'chain lightning reach scales with upgrade level');
 assert.ok(source.includes("burst(next.x,next.y,'#78f7ff',7,65)"), 'chain lightning has a visible arc impact effect');
 console.log('Neon Rift smoke test passed.');
+
+assert.ok(source.includes('upgrades.evolved.novaFan'), 'Nova Fan evolution state is tracked');
+assert.ok(source.includes('upgrades.evolved.stormArray?2:0'), 'Storm Array adds chain jumps');
+assert.ok(source.includes("upgrades.evolved.bombardDrones?Math.max(1,upgrades.explosive):0"), 'Bombard Drones fire explosive projectiles');
+assert.ok(source.includes("(b.evolvedNovaFan?1.45:1)"), 'Nova Fan increases blast radius');
+assert.ok(source.includes("spread>=2&&upgrades.explosive>=3"), 'Nova Fan requires max Fan Array and Nova Rounds');
+assert.ok(source.includes("chain>=3&&upgrades.spread>=2"), 'Storm Array requires max Arc Conductor and Fan Array');
+assert.ok(source.includes("drones>=3&&upgrades.explosive>=3"), 'Bombard Drones requires max drones and Nova Rounds');
+assert.ok(source.includes('spread:0,explosive:0,chain:0,evolved:'), 'all weapon levels and evolutions reset between runs');
