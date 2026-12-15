@@ -315,3 +315,16 @@ assert.ok(source.includes('e.hitFlash=.11'), 'direct hits trigger a brief enemy 
 assert.ok(source.includes("ctx.strokeStyle=e.hitFlash>0?'#ffffff':e.c"), 'hit flash is visible in enemy rendering');
 assert.ok(source.includes('ctx.moveTo(p.x-p.vx*.025,p.y-p.vy*.025)'), 'particles render with short motion streaks');
 assert.ok(source.includes('8+progress*ring.limit'), 'impact rings expand over their lifetime');
+
+
+// Boss identity and cinematic presentation regression checks.
+assert.ok(source.includes("bossIntro={name:bossKind==='colossus'?'VOID COLOSSUS':bossKind==='warden'?'PRISM WARDEN':'RIFT GUARDIAN'"), 'all boss types receive an entrance title');
+assert.ok(source.includes("sigil,color:colors[bossKind],life:2.8,max:2.8"), 'boss entrance carries its own sigil and color');
+assert.ok(source.includes("bossIntro.color||'#b28aff'"), 'boss entrance uses the matching boss color');
+assert.ok(source.includes("(bossIntro.sigil||'RIFT').replaceAll('_',' ')+' SIGIL'"), 'boss entrance identifies its sigil');
+assert.ok(source.includes("e.bossKind==='warden'?-1.05:1.35"), 'boss types have different orbit animation directions');
+assert.ok(source.includes("e.bossKind==='warden'?[5,5]:[11,5]"), 'boss types use distinct orbit patterns');
+assert.ok(source.includes("if(e.bossKind==='warden'){ctx.rotate(Math.PI/4)"), 'Prism Warden has a distinct diamond core');
+assert.ok(source.includes("impactRings.push({x:e.x,y:e.y,c:e.c,life:.62,max:.62"), 'boss phase transitions create a large energy pulse');
+assert.ok(source.includes("sigil:e.sigil,life:3.1,max:3.1"), 'boss defeat cinematic preserves the defeated sigil');
+assert.ok(source.includes("(fx.sigil||'RIFT')+' SIGIL · CORE COLLAPSED'"), 'boss defeat cinematic names the defeated sigil');
