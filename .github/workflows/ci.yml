@@ -1,5 +1,9 @@
 name: Neon Rift · Quality Check
 
+concurrency:
+  group: neon-rift-quality-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
