@@ -21,10 +21,11 @@ const check = (condition, label, detail='') => {
 try {
   // Desktop browser: first-run onboarding, live game loop, keyboard, dash, pause/resume.
   const desktop = await browser.newPage({ viewport: { width: 1365, height: 900 } });
-  desktop.on('pageerror', e => failures.push('desktop pageerror: ' + e.message));
+  let desktopClosing = false;
+  desktop.on('pageerror', e => failures.push('desktop pageerror: ' + (e.stack || e.message)));
   desktop.on('console', m => { if (m.type() === 'error') failures.push('desktop console: ' + m.text()); });
   desktop.on('crash', () => failures.push('desktop renderer crashed'));
-  desktop.on('close', () => failures.push('desktop page closed unexpectedly'));
+  desktop.on('close', () => { if (!desktopClosing) failures.push('desktop page closed unexpectedly'); });
   await desktop.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
   check(await desktop.locator('#menu').isVisible(), 'desktop main menu visible');
   await desktop.locator('#start').click();
@@ -87,6 +88,7 @@ try {
     check((await desktop.locator('#hp').innerText()).includes('%'), 'hull HUD remains populated during combat');
     check(Number(await desktop.locator('#wave').innerText()) >= 1, 'wave HUD remains valid during combat');
   }
+  desktopClosing = true;
   await desktop.close();
 
   // Mobile browser: touch viewport, touch drag on the game canvas, and touch controls.
