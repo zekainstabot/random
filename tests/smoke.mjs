@@ -559,3 +559,8 @@ assert.ok(source.includes('dashVX=dx/len*760;dashVY=dy/len*760'), 'dash retains 
 assert.ok(source.includes('lastMoveX=0;lastMoveY=-1'), 'fresh runs cannot inherit a prior run dash direction');
 
 assert.ok(source.includes("mode='playing';toast(u.name+' ACQUIRED');if(xp>=need){gain(0);updateHud();return}"), 'chained level-ups still confirm each selected upgrade before opening the next');
+
+assert.ok(source.includes("name:bossKind==='colossus'?'VOID COLOSSUS':bossKind==='warden'?'PRISM WARDEN':'RIFT GUARDIAN'"), 'boss entities retain their display identity for the HUD');
+assert.ok(source.includes("(boss.name||'RIFT BOSS')+' · PHASE '+(boss.phase||1)"), 'boss HUD displays the active phase');
+assert.ok(source.includes("$('boss-hud').style.borderColor=(boss.c||'#ff4e9b')+'88'"), 'boss HUD border follows the encounter signature color');
+assert.ok(source.includes("$('boss-health').style.background='linear-gradient(90deg,'+(boss.c||'#ff4e9b')+',#ffd36a)'"), 'boss health bar follows the current boss signature color');
