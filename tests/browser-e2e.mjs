@@ -8,7 +8,8 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 // spawn/combat code can be exercised without a two-minute CI wait.
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
-  .replace('24-(time%24)', '3-(time%3)');
+  .replace('24-(time%24)', '3-(time%3)')
+  .replace('function activateDash(){if(mode', 'window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});function activateDash(){if(mode');
 if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -48,6 +49,8 @@ try {
   await desktop.keyboard.up('ArrowRight');
   await desktop.keyboard.press('Shift');
   await desktop.waitForTimeout(250);
+  const dashIntent = await desktop.evaluate(() => window.__testDash());
+  check(dashIntent.vx > 0 && dashIntent.vy < 0, 'dash follows the last diagonal movement input', JSON.stringify(dashIntent));
   check(await desktop.locator('#wave').innerText() === initialWave, 'live game HUD remains responsive during movement');
   await desktop.keyboard.press('p');
   check(await desktop.locator('#pause-screen').isVisible(), 'keyboard pause opens pause overlay');
