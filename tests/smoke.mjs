@@ -557,3 +557,5 @@ assert.ok(source.includes('const inputLen=Math.hypot(dx,dy);lastMoveX=dx/inputLe
 assert.ok(source.includes('b.addEventListener(\'click\',()=>{u.apply();ui.upgrade.classList.add(\'hidden\');mode=\'playing\';if(xp>=need)'), 'upgrade selection handles overflow before resuming the combat loop');
 assert.ok(source.includes('dashVX=dx/len*760;dashVY=dy/len*760'), 'dash retains a consistent speed regardless of direction');
 assert.ok(source.includes('lastMoveX=0;lastMoveY=-1'), 'fresh runs cannot inherit a prior run dash direction');
+
+assert.ok(source.includes("mode='playing';toast(u.name+' ACQUIRED');if(xp>=need){gain(0);updateHud();return}"), 'chained level-ups still confirm each selected upgrade before opening the next');
