@@ -1,5 +1,9 @@
 name: Neon Rift · Real Browser E2E
 
+concurrency:
+  group: neon-rift-browser-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
