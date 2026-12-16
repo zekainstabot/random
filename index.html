@@ -382,7 +382,7 @@ function showUpgrades(){
  for(const u of choices){
   const b=document.createElement('button');b.type='button';b.className='upgrade';b.setAttribute('aria-label',u.name+'. '+u.desc);
   b.innerHTML='<span class="ico">'+u.ico+'</span><b>'+u.name+'</b><small>'+u.desc+'</small>';
-  b.addEventListener('click',()=>{u.apply();ui.upgrade.classList.add('hidden');mode='playing';if(xp>=need){gain(0);updateHud();return}toast(u.name+' ACQUIRED');updateHud();last=performance.now();requestAnimationFrame(loop)},{once:true});
+  b.addEventListener('click',()=>{u.apply();ui.upgrade.classList.add('hidden');mode='playing';toast(u.name+' ACQUIRED');if(xp>=need){gain(0);updateHud();return}updateHud();last=performance.now();requestAnimationFrame(loop)},{once:true});
   list.appendChild(b);
  }
 }
