@@ -540,3 +540,7 @@ assert.ok(source.includes("const max=Math.ceil((34+wave*3.8)*sigilScale)"), "com
 assert.ok(source.includes("if(dashTimer>0){for(const e of foes)"), "combat/difficulty regression: dash creates a skill-based contact attack");
 assert.ok(source.includes("dist(e,player)<e.r+player.r+18"), "combat/difficulty regression: phase strike uses a forgiving but bounded contact radius");
 assert.ok(source.includes("e.hp>0&&(e.dashHitLock||0)<=0"), "combat/difficulty regression: phase strike only affects living enemies once per dash window");
+
+
+// Real-browser regression: combat destruction must not reference an undefined color variable.
+assert.ok(source.includes('r:size,c:color})}}'), 'combat destroy shards use the resolved enemy color');
