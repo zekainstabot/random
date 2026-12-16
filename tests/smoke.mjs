@@ -18,7 +18,7 @@ assert.ok(source.includes("wave%15===0?'colossus'"), 'Colossus boss pattern exis
 assert.ok(source.includes("wave%10===0?'warden'"), 'Prism Warden boss pattern exists');
 assert.ok(source.includes("Math.hypot(b.x-player.x,b.y-player.y)<b.r+player.r"), 'hostile projectiles can hit the player');
 assert.ok(source.includes("const absorbed=upgrades.shields>0;let savedBySecondWind=false"), 'damage handler distinguishes shield absorption and fatal-hit rescue');
-assert.ok(source.includes('if(absorbed)upgrades.shields--;') && source.includes('hp-=amount*(1-upgrades.armor*.12)'), 'shield charge absorbs a hit while armor reduces hull damage');
+assert.ok(source.includes('if(absorbed){upgrades.shields--;') && source.includes('hp-=amount*(1-upgrades.armor*.12)'), 'shield charge absorbs a hit while armor reduces hull damage');
 assert.ok(source.includes("invuln=Math.max(invuln,savedBySecondWind?2:.7+upgrades.phase*.18)"), 'Second Wind keeps its extended invulnerability window');
 assert.ok(source.includes("Math.min(3,upgrades.drones+1)"), 'drone count is capped');
 assert.ok(source.includes("Math.min(3,upgrades.shields+1)"), 'shield charges are capped');
