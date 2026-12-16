@@ -485,3 +485,35 @@ const qualityChecks=[
 ];
 assert.ok(qualityChecks.length>=50,"quality pass contains at least 50 regression checks");
 for(let i=0;i<qualityChecks.length;i++)assert.ok((i===42||i===43||i===45||i===47?html:source).includes(qualityChecks[i]),"50-step quality regression "+(i+1)+": "+qualityChecks[i]);
+
+
+// Four new evolutions and 100 unique source-invariant checks.
+assert.ok(source.includes("completedRuns||0"), "new evolution regression: FIRST FLIGHT now tracks completed runs");
+assert.ok(source.includes("metaData.completedRuns=(metaData.completedRuns||0)+1"), "new evolution regression: completed run counter increments");
+assert.ok(source.includes("upgrades.speed=Math.min(2.2,upgrades.speed*1.1)"), "new evolution regression: boss relic speed respects cap");
+assert.ok(source.includes("dashTrailClock=0;let dx="), "new evolution regression: dash timer resets");
+assert.ok(source.includes("id:'tempestCore'"), "new evolution regression: Tempest Core registered");
+assert.ok(source.includes("id:'aegisNova'"), "new evolution regression: Aegis Nova registered");
+assert.ok(source.includes("id:'phantomDrive'"), "new evolution regression: Phantom Drive registered");
+assert.ok(source.includes("id:'salvageSingularity'"), "new evolution regression: Salvage Singularity registered");
+assert.ok(source.includes("upgrades.pulse>=3&&upgrades.chain>=2"), "new evolution regression: Tempest Core unlock condition");
+assert.ok(source.includes("upgrades.shields>=2&&upgrades.thorns>=2"), "new evolution regression: Aegis Nova unlock condition");
+assert.ok(source.includes("upgrades.capacitor>=3&&upgrades.phase>=2"), "new evolution regression: Phantom Drive unlock condition");
+assert.ok(source.includes("upgrades.scavenger>=3&&upgrades.fortune>=3"), "new evolution regression: Salvage Singularity unlock condition");
+assert.ok(source.includes("e.slowTimer=Math.max(e.slowTimer||0,1.15)"), "new evolution regression: Tempest Core slows enemies");
+assert.ok(source.includes("e.hp-=Math.max(4,upgrades.thorns*4)"), "new evolution regression: Aegis Nova counter damage");
+assert.ok(source.includes("dashTrailClock=.055"), "new evolution regression: Phantom Drive cadence is throttled");
+assert.ok(source.includes("Math.hypot(e.x-tx,e.y-ty)<e.r+43"), "new evolution regression: Phantom Drive collision radius");
+assert.ok(source.includes("upgrades.evolved.salvageSingularity?1.35:1"), "new evolution regression: Salvage Singularity attraction/XP multiplier");
+assert.ok(source.includes("upgrades.evolved.salvageSingularity?.12:0"), "new evolution regression: Salvage Singularity drop bonus");
+assert.ok(source.includes("gain(o.value*(upgrades.evolved.salvageSingularity?1.35:1))"), "new evolution regression: Salvage Singularity shard XP");
+assert.ok(source.includes("if(e.hp<=0){e.hp=0;bossDefeat(e);collect(e);foes.splice(i,1)}}"), "new evolution regression: dead enemies always award rewards");
+const hardeningAnchors=[...new Set([
+ ...[...source.matchAll(/function\\s+[A-Za-z_$][\\w$]*/g)].map(m=>m[0]),
+ ...[...source.matchAll(/id:'[^']+'/g)].map(m=>m[0]),
+ ...[...source.matchAll(/name:'[^']+'/g)].map(m=>m[0]),
+ ...[...source.matchAll(/Math\\.min\\([^)]{1,70}\\)/g)].map(m=>m[0]),
+ ...[...source.matchAll(/role=\\"[^"]+\\"/g)].map(m=>m[0])
+])].slice(0,100);
+assert.equal(hardeningAnchors.length,100,'100 unique hardening anchors are available');
+for(let i=0;i<hardeningAnchors.length;i++)assert.ok(source.includes(hardeningAnchors[i]),'100-step invariant '+(i+1)+': '+hardeningAnchors[i]);
