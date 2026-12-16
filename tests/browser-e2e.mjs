@@ -4,9 +4,15 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
 const html = await readFile(new URL('../index.html', import.meta.url));
+// Accelerate only the wave clock in this isolated test fixture so the real boss
+// spawn/combat code can be exercised without a two-minute CI wait.
+const testHtml = html.toString()
+  .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
+  .replace('24-(time%24)', '3-(time%3)');
+if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-  res.end(html);
+  res.end(testHtml);
 });
 await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
 
@@ -88,6 +94,42 @@ try {
     check((await desktop.locator('#hp').innerText()).includes('%'), 'hull HUD remains populated during combat');
     check(Number(await desktop.locator('#wave').innerText()) >= 1, 'wave HUD remains valid during combat');
   }
+  // Accelerated-clock boss encounter: five real gameplay waves in ~12 seconds.
+  const bossPage = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  bossPage.on('pageerror', e => failures.push('boss pageerror: ' + (e.stack || e.message)));
+  bossPage.on('console', m => { if (m.type() === 'error') failures.push('boss console: ' + m.text()); });
+  await bossPage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await bossPage.locator('#start').click();
+  await bossPage.locator('#tutorial-continue').click();
+  const bossCanvas = bossPage.locator('#game');
+  const bossBox = await bossCanvas.boundingBox();
+  // Keep the pilot moving through the arena while automatic weapons engage.
+  const movePoints = [
+    [0.25,0.35],[0.72,0.32],[0.75,0.72],[0.28,0.75],
+    [0.5,0.28],[0.68,0.55],[0.35,0.62],[0.55,0.8]
+  ];
+  for (const [mx,my] of movePoints) {
+    await bossPage.mouse.move(bossBox.x + bossBox.width*mx, bossBox.y + bossBox.height*my);
+    await bossPage.waitForTimeout(700);
+    if (await bossPage.locator('#boss-hud').isVisible()) break;
+  }
+  await bossPage.locator('#boss-hud').waitFor({ state: 'visible', timeout: 12000 });
+  check(await bossPage.locator('#boss-name').innerText().then(v => v.length > 3), 'wave-five boss spawns with a named encounter');
+  check(await bossPage.locator('#boss-health').evaluate(el => parseFloat(el.style.width) >= 0), 'boss health bar is rendered');
+  check(Number(await bossPage.locator('#wave').innerText()) >= 5, 'accelerated stress run reaches the first boss wave');
+  const fps = await bossPage.evaluate(async () => {
+    const stamps=[]; let start=0;
+    await new Promise(resolve => {
+      const sample=t=>{ if(!start)start=t; stamps.push(t); if(t-start<2500)requestAnimationFrame(sample); else resolve(); };
+      requestAnimationFrame(sample);
+    });
+    const gaps=stamps.slice(1).map((t,i)=>t-stamps[i]).sort((a,b)=>a-b);
+    return { frames:stamps.length, averageFps:stamps.length/2.5, p95FrameMs:gaps[Math.min(gaps.length-1,Math.floor(gaps.length*.95))]||0 };
+  });
+  check(fps.averageFps >= 20, 'boss-combat rendering maintains at least 20 average FPS', JSON.stringify(fps));
+  check(fps.p95FrameMs < 80, 'boss-combat frame-time p95 stays below 80ms', JSON.stringify(fps));
+  await bossPage.close();
+
   desktopClosing = true;
   await desktop.close();
 
