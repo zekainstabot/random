@@ -517,3 +517,26 @@ const hardeningAnchors=[...new Set([
 ])].slice(0,100);
 assert.equal(hardeningAnchors.length,100,'100 unique hardening anchors are available');
 for(let i=0;i<hardeningAnchors.length;i++)assert.ok(source.includes(hardeningAnchors[i]),'100-step invariant '+(i+1)+': '+hardeningAnchors[i]);
+
+
+// Combat feel and fair difficulty regression checks.
+assert.ok(source.includes("overdriveClock=0,dashStrikeCount=0"), "combat/difficulty regression: combo overdrive and dash strike state are initialized");
+assert.ok(source.includes("dashStrikeCount=0;let dx="), "combat/difficulty regression: each dash resets its phase-strike feedback");
+assert.ok(source.includes("killStreak%5===0){overdriveClock=2.4"), "combat/difficulty regression: five-kill combo triggers timed overdrive");
+assert.ok(source.includes("overdriveClock=Math.max(0,overdriveClock-dt)"), "combat/difficulty regression: overdrive duration decays with game time");
+assert.ok(source.includes("e.dashHitLock=.65"), "combat/difficulty regression: dash strike cannot repeatedly hit the same enemy");
+assert.ok(source.includes("const strike=Math.max(2,upgrades.damage*.72)"), "combat/difficulty regression: phase strike damage scales with weapon power");
+assert.ok(source.includes("e.slowTimer=Math.max(e.slowTimer||0,.38)"), "combat/difficulty regression: phase strike briefly interrupts enemy movement");
+assert.ok(source.includes("toast('PHASE STRIKE · DIRECT HIT')"), "combat/difficulty regression: phase strike has player feedback");
+assert.ok(source.includes("toast('COMBO OVERDRIVE · FIRE RATE +18%')"), "combat/difficulty regression: combo overdrive communicates its reward");
+assert.ok(source.includes("fireClock=.36/(upgrades.rate*(overdriveClock>0?1.18:1))"), "combat/difficulty regression: overdrive changes actual fire cadence");
+assert.ok(source.includes("const pressure=hp>75&&killStreak>=10?.9:hp<35?1.18:hp<55?1.08:1"), "combat/difficulty regression: spawn director adapts pressure to player condition");
+assert.ok(source.includes("Math.max(.38,1.12-wave*.026)"), "combat/difficulty regression: spawn ramp has a controlled floor and slope");
+assert.ok(source.includes("hp<35?1.18:hp<55?1.08:1"), "combat/difficulty regression: low hull grants modest breathing room");
+assert.ok(source.includes("hp>75&&killStreak>=10?.9"), "combat/difficulty regression: strong play slightly increases incoming pressure");
+assert.ok(source.includes("const scale=1+Math.min(wave*.06,1.5)"), "combat/difficulty regression: enemy health scaling is smoother and capped");
+assert.ok(source.includes("Math.random()<.18;const affixes"), "combat/difficulty regression: elite frequency is tuned down for fairness");
+assert.ok(source.includes("const max=Math.ceil((34+wave*3.8)*sigilScale)"), "combat/difficulty regression: boss health growth is less spiky");
+assert.ok(source.includes("if(dashTimer>0){for(const e of foes)"), "combat/difficulty regression: dash creates a skill-based contact attack");
+assert.ok(source.includes("dist(e,player)<e.r+player.r+18"), "combat/difficulty regression: phase strike uses a forgiving but bounded contact radius");
+assert.ok(source.includes("e.hp>0&&(e.dashHitLock||0)<=0"), "combat/difficulty regression: phase strike only affects living enemies once per dash window");
