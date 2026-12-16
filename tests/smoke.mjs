@@ -252,7 +252,7 @@ assert.ok(source.includes("slowTimer"), "100-stage feature: slowTimer");
 assert.ok(source.includes("burnTimer"), "100-stage feature: burnTimer");
 assert.ok(source.includes("venomTimer"), "100-stage feature: venomTimer");
 assert.ok(source.includes("e.baseS"), "combat regression guard: e.baseS");
-assert.ok(source.includes("e.hp=0;if(dist(e,player)>=e.r+player.r)"), "combat regression guard: e.hp=0;if(dist(e,player)>=e.r+player.r)");
+assert.ok(source.includes("if(e.hp<=0){e.hp=0;bossDefeat(e);collect(e);foes.splice(i,1)}}"), "combat regression guard: defeated enemies always award rewards");
 assert.ok(source.includes("e.guardUntil>time?.62:1"), "combat regression guard: e.guardUntil>time?.62:1");
 assert.ok(source.includes("ctx.globalAlpha=e.phaseAlpha||1"), "combat regression guard: ctx.globalAlpha=e.phaseAlpha||1");
 assert.ok(source.includes("savedBySecondWind?2:.7+upgrades.phase*.18"), "combat quality fix: savedBySecondWind?2:.7+upgrades.phase*.18");
