@@ -9,7 +9,7 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
   .replace('24-(time%24)', '3-(time%3)')
-  .replace('function activateDash(){if(mode', 'window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode=\'playing\';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});function activateDash(){if(mode');
+  .replace('function activateDash(){if(mode', 'window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode=\'playing\';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});window.__testBossPhase=(ratio)=>{const e=foes.find(x=>x.type==='boss');if(!e)return null;e.hp=e.max*ratio;bossPhaseUpdate(e,0);updateHud();return e.phase};function activateDash(){if(mode');
 if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -113,8 +113,12 @@ try {
     if (await bossPage.locator('#boss-hud').isVisible()) break;
   }
   await bossPage.locator('#boss-hud').waitFor({ state: 'visible', timeout: 12000 });
-  check(await bossPage.locator('#boss-name').innerText().then(v => v.length > 3), 'wave-five boss spawns with a named encounter');
+  check((await bossPage.locator('#boss-name').innerText()).includes('RIFT GUARDIAN · PHASE 1'), 'wave-five HUD identifies the Guardian and its opening phase');
   check(await bossPage.locator('#boss-health').evaluate(el => parseFloat(el.style.width) >= 0), 'boss health bar is rendered');
+  const phaseTwo = await bossPage.evaluate(() => window.__testBossPhase(.5));
+  check(phaseTwo === 2 && (await bossPage.locator('#boss-name').innerText()).includes('PHASE 2'), 'boss HUD updates when the encounter enters phase two');
+  const phaseThree = await bossPage.evaluate(() => window.__testBossPhase(.2));
+  check(phaseThree === 3 && (await bossPage.locator('#boss-name').innerText()).includes('PHASE 3'), 'boss HUD updates when the encounter enters its final phase');
   check(Number(await bossPage.locator('#wave').innerText()) >= 5, 'accelerated stress run reaches the first boss wave');
   const fps = await bossPage.evaluate(async () => {
     const stamps=[]; let start=0;
