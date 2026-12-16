@@ -544,3 +544,16 @@ assert.ok(source.includes("e.hp>0&&(e.dashHitLock||0)<=0"), "combat/difficulty r
 
 // Real-browser regression: combat destruction must not reference an undefined color variable.
 assert.ok(source.includes('r:size,c:color})}}'), 'combat destroy shards use the resolved enemy color');
+
+
+// Fifty-stage follow-up: preserve player intent and never strand earned levels.
+assert.ok(source.includes('lastMoveX=0,lastMoveY=-1'), 'dash direction starts with a safe upward default');
+assert.ok(source.includes('lastMoveX=0;lastMoveY=-1;killStreak='), 'dash direction resets cleanly for every run');
+assert.ok(source.includes('lastMoveX=dx/inputLen;lastMoveY=dy/inputLen'), 'movement input updates the remembered dash direction');
+assert.ok(source.includes('if(len<12){dx=lastMoveX;dy=lastMoveY;len=Math.hypot(dx,dy)||1}'), 'stationary dash follows the last deliberate movement direction');
+assert.ok(source.includes('if(xp>=need){gain(0);updateHud();return}'), 'queued level-ups resume immediately after an upgrade is chosen');
+assert.ok(source.includes('while(xp>=need){xp-=need;level++;need=Math.floor(need*1.32+3);mode=\'upgrade\';showUpgrades();return}'), 'level-up queue retains excess XP across multiple upgrade screens');
+assert.ok(source.includes('const inputLen=Math.hypot(dx,dy);lastMoveX=dx/inputLen;lastMoveY=dy/inputLen'), 'diagonal movement is normalized before it becomes dash intent');
+assert.ok(source.includes('b.addEventListener(\'click\',()=>{u.apply();ui.upgrade.classList.add(\'hidden\');mode=\'playing\';if(xp>=need)'), 'upgrade selection handles overflow before resuming the combat loop');
+assert.ok(source.includes('dashVX=dx/len*760;dashVY=dy/len*760'), 'dash retains a consistent speed regardless of direction');
+assert.ok(source.includes('lastMoveX=0;lastMoveY=-1'), 'fresh runs cannot inherit a prior run dash direction');
