@@ -101,16 +101,12 @@ try {
   await bossPage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
   await bossPage.locator('#start').click();
   await bossPage.locator('#tutorial-continue').click();
-  const bossCanvas = bossPage.locator('#game');
-  const bossBox = await bossCanvas.boundingBox();
   // Keep the pilot moving through the arena while automatic weapons engage.
-  const movePoints = [
-    [0.25,0.35],[0.72,0.32],[0.75,0.72],[0.28,0.75],
-    [0.5,0.28],[0.68,0.55],[0.35,0.62],[0.55,0.8]
-  ];
-  for (const [mx,my] of movePoints) {
-    await bossPage.mouse.move(bossBox.x + bossBox.width*mx, bossBox.y + bossBox.height*my);
+  const moveKeys = ['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ArrowLeft','ArrowUp'];
+  for (const key of moveKeys) {
+    await bossPage.keyboard.down(key);
     await bossPage.waitForTimeout(700);
+    await bossPage.keyboard.up(key);
     if (await bossPage.locator('#boss-hud').isVisible()) break;
   }
   await bossPage.locator('#boss-hud').waitFor({ state: 'visible', timeout: 12000 });
