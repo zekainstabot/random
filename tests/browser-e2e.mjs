@@ -57,8 +57,7 @@ try {
     ['#store-open', '#store', '#store-close', 'ship hangar'],
     ['#progress-open', '#progress', '#progress-close', 'pilot records'],
     ['#settings-open', '#settings', '#settings-close', 'settings'],
-    ['#daily-claim', '#daily-panel', '#daily-close', 'daily supply'],
-    ['#tutorial-open', '#tutorial', '#tutorial-skip', 'pilot training']
+    ['#daily-claim', '#daily-panel', '#daily-close', 'daily supply']
   ];
   for (const [open, panel, close, label] of overlays) {
     await desktop.locator(open).click();
@@ -66,6 +65,14 @@ try {
     await desktop.locator(close).click();
     check(await desktop.locator(panel).isHidden(), label + ' overlay closes');
   }
+
+  // Training's skip button intentionally launches a run rather than closing a passive dialog.
+  await desktop.locator('#tutorial-open').click();
+  check(await desktop.locator('#tutorial').isVisible(), 'pilot training overlay opens');
+  await desktop.locator('#tutorial-skip').click();
+  check(await desktop.locator('#menu').isHidden(), 'training skip launches gameplay');
+  await desktop.locator('#pause').click();
+  await desktop.locator('#pause-menu').click();
 
   // Verify a sustained session advances the wave timer and renders continuously.
   await desktop.locator('#start').click();
