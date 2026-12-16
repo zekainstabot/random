@@ -9,7 +9,7 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
   .replace('24-(time%24)', '3-(time%3)')
-  .replace('function activateDash(){if(mode', 'window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode=\'playing\';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});window.__testBossPhase=(ratio)=>{const e=foes.find(x=>x.type==='boss');if(!e)return null;e.hp=e.max*ratio;bossPhaseUpdate(e,0);updateHud();return e.phase};function activateDash(){if(mode');
+  .replace('function activateDash(){if(mode', 'window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode=\'playing\';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});window.__testBossPhase=(ratio)=>{const e=foes.find(x=>x.type==='boss');if(!e)return null;e.hp=e.max*ratio;bossPhaseUpdate(e,0);updateHud();return e.phase};window.__testPlayer=()=>({x:player?.x||0,y:player?.y||0,w:W,h:H});function activateDash(){if(mode');
 if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -151,6 +151,29 @@ try {
   progression = await progressionPage.evaluate(() => window.__testProgress());
   check(progression.level === 4 && progression.mode === 'playing' && progression.xp < progression.need, 'combat resumes only after the earned upgrade queue is exhausted', JSON.stringify(progression));
   await progressionPage.close();
+
+  // Fifty real-time movement steps: bounds, responsiveness and no control lock.
+  const controlStressPage = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  controlStressPage.on('pageerror', e => failures.push('control stress pageerror: ' + e.message));
+  await controlStressPage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await controlStressPage.locator('#start').click();
+  await controlStressPage.locator('#tutorial-continue').click();
+  const stressKeys = ['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'];
+  let movedSteps = 0;
+  for (let step=0; step<50; step++) {
+    const before = await controlStressPage.evaluate(() => window.__testPlayer());
+    const key = stressKeys[step % stressKeys.length];
+    await controlStressPage.keyboard.down(key);
+    await controlStressPage.waitForTimeout(75);
+    await controlStressPage.keyboard.up(key);
+    await controlStressPage.waitForTimeout(25);
+    const after = await controlStressPage.evaluate(() => window.__testPlayer());
+    const inBounds = after.x >= 18 && after.x <= after.w-18 && after.y >= 58 && after.y <= after.h-28;
+    check(inBounds, 'movement stress step '+(step+1)+' stays inside the arena', JSON.stringify(after));
+    if (Math.hypot(after.x-before.x,after.y-before.y)>0.5) movedSteps++;
+  }
+  check(movedSteps >= 45, 'at least 45 of 50 movement inputs produce responsive movement', movedSteps+'/50');
+  await controlStressPage.close();
 
   desktopClosing = true;
   await desktop.close();
