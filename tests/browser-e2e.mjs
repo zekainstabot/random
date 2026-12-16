@@ -9,7 +9,7 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
   .replace('24-(time%24)', '3-(time%3)')
-  .replace('function activateDash(){if(mode', 'window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});function activateDash(){if(mode');
+  .replace('function activateDash(){if(mode', 'window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode=\'playing\';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});function activateDash(){if(mode');
 if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -128,6 +128,22 @@ try {
   check(fps.averageFps >= 20, 'boss-combat rendering maintains at least 20 average FPS', JSON.stringify(fps));
   check(fps.p95FrameMs < 80, 'boss-combat frame-time p95 stays below 80ms', JSON.stringify(fps));
   await bossPage.close();
+
+  // Verify overflow XP is not stranded behind a single upgrade screen.
+  const progressionPage = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  progressionPage.on('pageerror', e => failures.push('progression pageerror: ' + (e.stack || e.message)));
+  await progressionPage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await progressionPage.locator('#start').click();
+  await progressionPage.locator('#tutorial-continue').click();
+  const queued = await progressionPage.evaluate(() => window.__testQueueLevels(60));
+  check(queued.level === 2 && queued.mode === 'upgrade', 'XP overflow opens the first earned upgrade', JSON.stringify(queued));
+  await progressionPage.locator('#upgrade-list button').first().click();
+  let progression = await progressionPage.evaluate(() => window.__testProgress());
+  check(progression.level === 3 && progression.mode === 'upgrade', 'first upgrade immediately opens the next queued level', JSON.stringify(progression));
+  await progressionPage.locator('#upgrade-list button').first().click();
+  progression = await progressionPage.evaluate(() => window.__testProgress());
+  check(progression.level === 4 && progression.mode === 'playing', 'remaining XP resumes combat after all earned upgrades', JSON.stringify(progression));
+  await progressionPage.close();
 
   desktopClosing = true;
   await desktop.close();
