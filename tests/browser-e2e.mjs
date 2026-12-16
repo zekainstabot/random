@@ -142,7 +142,10 @@ try {
   check(progression.level === 3 && progression.mode === 'upgrade', 'first upgrade immediately opens the next queued level', JSON.stringify(progression));
   await progressionPage.locator('#upgrade-list button').first().click();
   progression = await progressionPage.evaluate(() => window.__testProgress());
-  check(progression.level === 4 && progression.mode === 'playing', 'remaining XP resumes combat after all earned upgrades', JSON.stringify(progression));
+  check(progression.level === 4 && progression.mode === 'upgrade', 'second queued upgrade is presented without dropping XP', JSON.stringify(progression));
+  await progressionPage.locator('#upgrade-list button').first().click();
+  progression = await progressionPage.evaluate(() => window.__testProgress());
+  check(progression.level === 4 && progression.mode === 'playing' && progression.xp < progression.need, 'combat resumes only after the earned upgrade queue is exhausted', JSON.stringify(progression));
   await progressionPage.close();
 
   desktopClosing = true;
