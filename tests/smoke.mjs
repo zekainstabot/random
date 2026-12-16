@@ -509,11 +509,11 @@ assert.ok(source.includes("upgrades.evolved.salvageSingularity?.12:0"), "new evo
 assert.ok(source.includes("gain(o.value*(upgrades.evolved.salvageSingularity?1.35:1))"), "new evolution regression: Salvage Singularity shard XP");
 assert.ok(source.includes("if(e.hp<=0){e.hp=0;bossDefeat(e);collect(e);foes.splice(i,1)}}"), "new evolution regression: dead enemies always award rewards");
 const hardeningAnchors=[...new Set([
- ...[...source.matchAll(/function\\s+[A-Za-z_$][\\w$]*/g)].map(m=>m[0]),
+ ...[...source.matchAll(/function\s+[A-Za-z_$][\w$]*/g)].map(m=>m[0]),
  ...[...source.matchAll(/id:'[^']+'/g)].map(m=>m[0]),
  ...[...source.matchAll(/name:'[^']+'/g)].map(m=>m[0]),
- ...[...source.matchAll(/Math\\.min\\([^)]{1,70}\\)/g)].map(m=>m[0]),
- ...[...source.matchAll(/role=\\"[^"]+\\"/g)].map(m=>m[0])
+ ...[...source.matchAll(/Math\.min\([^)]{1,70}\)/g)].map(m=>m[0]),
+ ...[...source.matchAll(/role="[^"]+"/g)].map(m=>m[0])
 ])].slice(0,100);
 assert.equal(hardeningAnchors.length,100,'100 unique hardening anchors are available');
 for(let i=0;i<hardeningAnchors.length;i++)assert.ok(source.includes(hardeningAnchors[i]),'100-step invariant '+(i+1)+': '+hardeningAnchors[i]);
