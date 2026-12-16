@@ -491,7 +491,7 @@ for(let i=0;i<qualityChecks.length;i++)assert.ok((i===42||i===43||i===45||i===47
 assert.ok(source.includes("completedRuns||0"), "new evolution regression: FIRST FLIGHT now tracks completed runs");
 assert.ok(source.includes("metaData.completedRuns=(metaData.completedRuns||0)+1"), "new evolution regression: completed run counter increments");
 assert.ok(source.includes("upgrades.speed=Math.min(2.2,upgrades.speed*1.1)"), "new evolution regression: boss relic speed respects cap");
-assert.ok(source.includes("dashTrailClock=0;let dx="), "new evolution regression: dash timer resets");
+assert.ok(source.includes("dashTrailClock=0;dashStrikeCount=0;let dx="), "new evolution regression: dash timer resets");
 assert.ok(source.includes("id:'tempestCore'"), "new evolution regression: Tempest Core registered");
 assert.ok(source.includes("id:'aegisNova'"), "new evolution regression: Aegis Nova registered");
 assert.ok(source.includes("id:'phantomDrive'"), "new evolution regression: Phantom Drive registered");
