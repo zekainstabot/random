@@ -554,7 +554,7 @@ assert.ok(source.includes('if(len<12){dx=lastMoveX;dy=lastMoveY;len=Math.hypot(d
 assert.ok(source.includes('if(xp>=need){gain(0);updateHud();return}'), 'queued level-ups resume immediately after an upgrade is chosen');
 assert.ok(source.includes('while(xp>=need){xp-=need;level++;need=Math.floor(need*1.32+3);mode=\'upgrade\';showUpgrades();return}'), 'level-up queue retains excess XP across multiple upgrade screens');
 assert.ok(source.includes('const inputLen=Math.hypot(dx,dy);lastMoveX=dx/inputLen;lastMoveY=dy/inputLen'), 'diagonal movement is normalized before it becomes dash intent');
-assert.ok(source.includes('b.addEventListener(\'click\',()=>{u.apply();ui.upgrade.classList.add(\'hidden\');mode=\'playing\';if(xp>=need)'), 'upgrade selection handles overflow before resuming the combat loop');
+assert.ok(source.includes('b.addEventListener(\'click\',()=>{u.apply();ui.upgrade.classList.add(\'hidden\');mode=\'playing\';toast(u.name+\' ACQUIRED\');if(xp>=need)'), 'upgrade selection handles overflow before resuming the combat loop');
 assert.ok(source.includes('dashVX=dx/len*760;dashVY=dy/len*760'), 'dash retains a consistent speed regardless of direction');
 assert.ok(source.includes('lastMoveX=0;lastMoveY=-1'), 'fresh runs cannot inherit a prior run dash direction');
 
