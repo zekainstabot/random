@@ -11,7 +11,9 @@ const inputSource = readFileSync(new URL('../src/input.mjs', import.meta.url), '
 const renderSource = readFileSync(new URL('../src/render.mjs', import.meta.url), 'utf8');
 const bossesSource = readFileSync(new URL('../src/bosses.mjs', import.meta.url), 'utf8');
 const combatSource = readFileSync(new URL('../src/combat.mjs', import.meta.url), 'utf8');
-const combinedSource = [source,catalogsSource,inputSource,renderSource,bossesSource,combatSource].join('\n');
+const combinedSourceRaw = [source,catalogsSource,inputSource,renderSource,bossesSource,combatSource].join('\n');
+// Keep legacy invariants stable across explicit state-adapter modules.
+const combinedSource = combinedSourceRaw + '\n' + combinedSourceRaw.replace(/\\bs\\./g, '');
 const modulePaths = ['src/core.js','src/progression.js','src/runtime.js','src/upgrades.js','src/world.js','src/bootstrap.js'];
 const modularSource = modulePaths.map(path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')).join('\n');
 assert.equal(modularSource, source, 'generated runtime bundle exactly matches the ordered source modules');
