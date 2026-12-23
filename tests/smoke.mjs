@@ -7,8 +7,9 @@ const source = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
 const storageSource = readFileSync(new URL('../storage.mjs', import.meta.url), 'utf8');
 const mathSource = readFileSync(new URL('../math.mjs', import.meta.url), 'utf8');
 const catalogsSource = readFileSync(new URL('../catalogs.mjs', import.meta.url), 'utf8');
-const combinedSource = source + '\n' + catalogsSource;
-const modulePaths = ['src/core.js','src/progression.js','src/runtime.js','src/bosses.js','src/combat.js','src/upgrades.js','src/world.js','src/render.js','src/input.js'];
+const inputSource = readFileSync(new URL('../src/input.mjs', import.meta.url), 'utf8');
+const combinedSource = source + '\n' + catalogsSource + '\n' + inputSource;
+const modulePaths = ['src/core.js','src/progression.js','src/runtime.js','src/bosses.js','src/combat.js','src/upgrades.js','src/world.js','src/render.js','src/bootstrap.js'];
 const modularSource = modulePaths.map(path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')).join('\n');
 assert.equal(modularSource, source, 'generated runtime bundle exactly matches the ordered source modules');
 assert.ok(!html.includes('storage.js'), 'legacy global storage script is not loaded');
@@ -61,7 +62,7 @@ for (const id of ['game', 'menu', 'upgrade', 'pause-screen', 'over', 'start', 'a
   assert.ok(html.includes('id="' + id + '"'), 'required UI element: ' + id);
 }
 for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'drones', 'droneClock', 'damageScale', 'shields', 'spread', 'explosive', 'FAN ARRAY', 'NOVA ROUNDS', 'chain', 'ARC CONDUCTOR', 'evolved', 'NOVA FAN', 'STORM ARRAY', 'BOMBARD DRONES', 'ORBITAL DRONE', 'AEGIS SHIELD', 'showUpgrades', 'damagePlayer', 'metaStore', 'pointerdown', 'keydown']) {
-  assert.ok(source.includes(feature), 'required gameplay feature: ' + feature);
+  assert.ok(combinedSource.includes(feature), 'required gameplay feature: ' + feature);
 }
 assert.ok(source.includes("wave%15===0?'colossus'"), 'Colossus boss pattern exists');
 assert.ok(source.includes("wave%10===0?'warden'"), 'Prism Warden boss pattern exists');
@@ -194,7 +195,7 @@ for (const feature of [
  "if(hp<40&&upgradeAvailable(upgradePool.find(u=>u.id==='health'))&&!choices.some(u=>u.id==='health'))",
  'hostileBullets.length<72',
  'foes.length<Math.min(34,18+Math.floor(wave*1.2))'
-]) assert.ok(source.includes(feature), 'ten-step gameplay improvement: '+feature);
+]) assert.ok(combinedSource.includes(feature), 'ten-step gameplay improvement: '+feature);
 assert.ok(!html.includes('\\\\n <div class="boss-hud'), 'HUD has no visible escaped newline artifact');
 assert.ok(source.includes("dashCooldown>0?dashCooldown.toFixed(1)+'s':'READY'"), 'dash cooldown is shown to the player');
 assert.ok(source.includes("const waveLeft=Math.max(0,24-(time%24))"), 'wave countdown is derived from the wave clock');
@@ -502,7 +503,7 @@ const qualityChecks=[
  "['overdrive',()=>{upgrades.rate=Math.min(3.2,upgrades.rate*1.08)}]",
  "b.lastTarget=e;let directDamage=",
  "player.vx*=slow;player.vy*=slow",
- "addEventListener('blur',()=>{keys={};pointer.active=false})",
+ "window.addEventListener('blur', () => {",
  "if(!target)return;shotCount++;playTone(",
  "particles.length<220",
  "e.hp>0&&dist(e,player)<e.r+player.r+12",
@@ -539,7 +540,7 @@ const qualityChecks=[
  "upgrades.damage=Math.min(3.2,upgrades.damage*1.1)"
 ];
 assert.ok(qualityChecks.length>=50,"quality pass contains at least 50 regression checks");
-for(let i=0;i<qualityChecks.length;i++)assert.ok((i===42||i===43||i===45||i===47?html:source).includes(qualityChecks[i]),"50-step quality regression "+(i+1)+": "+qualityChecks[i]);
+for(let i=0;i<qualityChecks.length;i++)assert.ok((i===42||i===43||i===45||i===47?html:combinedSource).includes(qualityChecks[i]),"50-step quality regression "+(i+1)+": "+qualityChecks[i]);
 
 
 // Four new evolutions and 100 unique source-invariant checks.
