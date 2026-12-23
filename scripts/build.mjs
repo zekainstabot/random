@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const modules = ['src/core.js', 'src/progression.js', 'src/runtime.js', 'src/upgrades.js', 'src/world.js', 'src/bootstrap.js'];
+const modules = ['src/core.js', 'src/progression.js', 'src/runtime.js', 'src/world.js', 'src/bootstrap.js'];
 const coreSource = await readFile(resolve(root, 'src/core.js'), 'utf8');
 if (!coreSource.includes("const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');")) throw new Error('Core entry must import the native storage module.');
 if (!coreSource.includes("const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');")) throw new Error('Core entry must import the standalone math module.');
@@ -14,6 +14,7 @@ if (!coreSource.includes("const {createBossSystem}=await import('https://cdn.jsd
 if (!coreSource.includes("const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');")) throw new Error('Core entry must import the independent combat module.');
 if (!coreSource.includes("const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');")) throw new Error('Core entry must import the upgrade catalog module.');
 if (!coreSource.includes("const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');")) throw new Error('Core entry must import the upgrade system module.');
+if (!coreSource.includes("const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');")) throw new Error('Core entry must import the player actions module.');
 const bundle = (await Promise.all(modules.map(path => readFile(resolve(root, path), 'utf8')))).join('\n');
 const outputPath = resolve(root, 'game.js');
 if (process.argv.includes('--check')) {
