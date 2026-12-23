@@ -12,6 +12,7 @@ if (!coreSource.includes("const {bindInput}=await import('https://cdn.jsdelivr.n
 if (!coreSource.includes("const {createRenderer}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/render.mjs');")) throw new Error('Core entry must import the independent renderer module.');
 if (!coreSource.includes("const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/bosses.mjs');")) throw new Error('Core entry must import the independent boss module.');
 if (!coreSource.includes("const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');")) throw new Error('Core entry must import the independent combat module.');
+if (!coreSource.includes("const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');")) throw new Error('Core entry must import the upgrade catalog module.');
 const bundle = (await Promise.all(modules.map(path => readFile(resolve(root, path), 'utf8')))).join('\n');
 const outputPath = resolve(root, 'game.js');
 if (process.argv.includes('--check')) {
