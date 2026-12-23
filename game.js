@@ -1,6 +1,8 @@
 (async()=>{
 'use strict';
 const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');
+const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');
+const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/catalogs.mjs');
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),shield:$('shield'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
@@ -28,7 +30,9 @@ function renderSettings(){
  for(const [id,key] of pairs){const btn=$(id),on=!!metaData.settings[key];btn.textContent=on?'ON':'OFF';btn.classList.toggle('off',!on);btn.setAttribute('aria-pressed',String(on))}
 }
 function toggleSetting(key){metaData.settings[key]=!metaData.settings[key];saveMeta();renderSettings();if(key==='sound'&&metaData.settings.sound)playTone(620,.09,'triangle',.04,180)}
+
 loadMeta();if(metaData.claimed.includes('violet-trail')&&!metaData.cosmetics.owned.includes('trail-violet')){metaData.cosmetics.owned.push('trail-violet');saveMeta()}
+
 function missionValue(m){return m.id==='kills'||m.id==='boss'||m.id==='shards'?m.progress:m.id==='survive'?Math.floor(time):wave}
 function renderMissions(){const list=$('mission-list');if(!list)return;list.innerHTML='';let done=0;for(const m of missionState){const value=Math.min(m.goal,missionValue(m));if(m.done)done++;const row=document.createElement('div');row.className='mission-row';row.innerHTML='<strong><span>'+m.name+'</span><span>'+(m.done?'✓':value+'/'+m.goal)+'</span></strong><small>'+m.desc+(m.done?' · +25 RIFT CREDITS':'')+'</small><div class="mission-bar"><i style="width:'+(value/m.goal*100)+'%"></i></div>';list.appendChild(row)}$('mission-count').textContent=done+'/3';$('meta-progress').textContent='LIFETIME KILLS '+metaData.kills+' · BOSSES '+metaData.bosses+' · '+metaData.credits+' RIFT CREDITS'}
 function missionEvent(id,n=1){for(const m of missionState){if(m.id!==id||m.done)continue;m.progress=Math.min(m.goal,m.progress+n);if(m.progress>=m.goal){m.done=true;metaData.credits+=25;score+=250;toast('DIRECTIVE COMPLETE · +25 CREDITS');saveMeta()}}renderMissions()}
@@ -125,6 +129,7 @@ function enemyTacticalAngle(e,baseAngle){
  if(e.type==='charger'){tx+=Math.cos(pa)*.3;ty+=Math.sin(pa)*.3}
  // 10) elites press more aggressively without changing their health or damage.
  if(e.elite){tx+=Math.cos(pa)*.12;ty+=Math.sin(pa)*.12}
+
  return Math.atan2(ty,tx);
 }
 function bossPhaseUpdate(e,dt){
@@ -154,6 +159,7 @@ function bossVolley(e){
   for(let i=0;i<count;i++)emit(i*Math.PI*2/count,phase===2?150:phase===3?165:140,5,phase===3?8:9);
   if(phase>=2)emit(base,245,5,10);
  }
+
  // Ten rotating signature patterns; only phase 2+ bosses use these on alternating volleys.
  if(phase>=2&&((e.volleyCount=(e.volleyCount||0)+1)%2===0)){
   const step=(e.patternStep||0)%10;
