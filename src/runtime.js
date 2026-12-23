@@ -1,5 +1,3 @@
-const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const fmt=n=>Math.floor(n).toString().padStart(6,'0');
 function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<600?1.5:2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);if(player){player.x=clamp(player.x,24,W-24);player.y=clamp(player.y,70,H-45)}stars=Array.from({length:Math.floor(W*H/8500)},()=>({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),p:rand(0,6.28)}));ambientDust=Array.from({length:Math.min(54,Math.max(22,Math.floor(W*H/18000)))},()=>({x:Math.random()*W,y:Math.random()*H,r:rand(.7,1.8),v:rand(5,17),a:rand(.18,.58),p:rand(0,6.28)}))}
 addEventListener('resize',resize,{passive:true});resize();
 function best(){return metaStore.best(window,bestKey,metaData)}
