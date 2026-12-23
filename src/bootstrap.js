@@ -1,3 +1,4 @@
+({upgradePool,evolutionPool}=createUpgradeCatalog({getUpgrades:()=>upgrades,getHp:()=>hp,setHp:v=>hp=v}));
 const combatState={
  get player(){return player},get foes(){return foes},get shotCount(){return shotCount},set shotCount(v){shotCount=v},
  get upgrades(){return upgrades},get bullets(){return bullets},get particles(){return particles},get impactRings(){return impactRings},
