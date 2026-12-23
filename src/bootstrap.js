@@ -1,3 +1,15 @@
+const combatState={
+ get player(){return player},get foes(){return foes},get shotCount(){return shotCount},set shotCount(v){shotCount=v},
+ get upgrades(){return upgrades},get bullets(){return bullets},get particles(){return particles},get impactRings(){return impactRings},
+ get time(){return time},get metaData(){return metaData},get dashCooldown(){return dashCooldown},set dashCooldown(v){dashCooldown=v},
+ get hp(){return hp},set hp(v){hp=v},get score(){return score},set score(v){score=v},
+ get killStreak(){return killStreak},set killStreak(v){killStreak=v},get streakClock(){return streakClock},set streakClock(v){streakClock=v},
+ get overdriveClock(){return overdriveClock},set overdriveClock(v){overdriveClock=v},get streakRewardMark(){return streakRewardMark},set streakRewardMark(v){streakRewardMark=v},
+ get orbs(){return orbs},get xp(){return xp},set xp(v){xp=v},get need(){return need},set need(v){need=v},
+ get level(){return level},set level(v){level=v},get mode(){return mode},set mode(v){mode=v},
+ dist,playTone,rand,updateLifetime,missionEvent,saveMeta,toast,$,riftPickup,showUpgrades
+};
+({fire,burst,combatHitEffect,combatDestroyEffect,collect,gain}=createCombatSystem(combatState));
 const bossState={
  get player(){return player},get hostileBullets(){return hostileBullets},get impactRings(){return impactRings},
  get score(){return score},set score(v){score=v},get wave(){return wave},get metaData(){return metaData},
