@@ -9,6 +9,8 @@ const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/
 const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');
 const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');
 const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');
+const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');
+let activateDash,damagePlayer;
 let upgradeAvailable,showUpgrades;
 let upgradePool,evolutionPool;
 let fire,burst,combatHitEffect,combatDestroyEffect,collect,gain;
@@ -142,21 +144,6 @@ function enemyTacticalAngle(e,baseAngle){
 
  return Math.atan2(ty,tx);
 }
-
-function activateDash(){if(mode!=='playing'||dashCooldown>0||!player)return;dashTrailClock=0;dashStrikeCount=0;let dx=player.vx,dy=player.vy,len=Math.hypot(dx,dy);if(len<12){dx=lastMoveX;dy=lastMoveY;len=Math.hypot(dx,dy)||1}dashVX=dx/len*760;dashVY=dy/len*760;dashTimer=.17;dashCooldown=Math.max(1.5,5-upgrades.capacitor*.6);invuln=Math.max(invuln,.28);burst(player.x,player.y,'#62f5ff',12,105);playTone(680,.11,'triangle',.035,260);haptic(12);$('dash-button').disabled=true;$('dash-cooldown').textContent='5.0s'}
-function damagePlayer(amount){
- amount=Math.max(0,Number(amount)||0);if(!amount||invuln>0||mode!=='playing')return;
- killStreak=0;streakClock=0;$('streak-hud').classList.add('hidden');
- const absorbed=upgrades.shields>0;let savedBySecondWind=false;
- if(absorbed){upgrades.shields--;if(upgrades.evolved.aegisNova){let hits=0;for(const e of foes){if(e.hp>0&&dist(e,player)<135){e.hp-=Math.max(4,upgrades.thorns*4);hits++}}burst(player.x,player.y,'#62f5ff',18,155);toast('AEGIS NOVA · '+hits+' COUNTER HITS')}}
- else{hp-=amount*(1-upgrades.armor*.12);if(upgrades.secondWind&&hp<=0){upgrades.secondWind=0;hp=25;savedBySecondWind=true;toast('SECOND WIND · 25% HULL')}}
- if(upgrades.thorns>0){for(const e of foes){if(e.hp>0&&dist(e,player)<e.r+player.r+12)e.hp-=upgrades.thorns*3}}
- invuln=Math.max(invuln,savedBySecondWind?2:.7+upgrades.phase*.18);
- shake=metaData.settings.reducedShake?(absorbed?1.5:3):(absorbed?4:9);
- haptic(absorbed?12:[25,35,25]);playTone(absorbed?520:145,.16,'sawtooth',.055,absorbed?240:-70);
- flash=absorbed?.08:.25;burst(player.x,player.y,absorbed?'#62f5ff':'#ff477d',absorbed?10:15,absorbed?85:130);
- if(hp<=0){hp=0;updateHud();end()}else updateHud()
-}
 const hazardTypes=[{name:'ION FIELD',color:'#66eaff',effect:'slow'},{name:'EMBER ZONE',color:'#ff875c',effect:'burn'},{name:'GRAVITY WELL',color:'#a78bfa',effect:'pull'},{name:'REPAIR CLOUD',color:'#76ffad',effect:'heal'},{name:'STATIC MINE',color:'#ffe16a',effect:'shock'},{name:'VOID RIFT',color:'#d58cff',effect:'damage'},{name:'FROST PATCH',color:'#8bdcff',effect:'freeze'},{name:'NOVA BEACON',color:'#ff7bc4',effect:'pulse'},{name:'SAFE ZONE',color:'#8bffda',effect:'shield'},{name:'CHAOS NODE',color:'#ffb1e1',effect:'random'}];
 function safeHazardPosition(){let point={x:rand(65,W-65),y:rand(110,H-75)};if(!player)return point;let score=dist(point,player);for(let i=0;i<8&&score<155;i++){const a=i*Math.PI/4,candidate={x:clamp(player.x+Math.cos(a)*175,65,W-65),y:clamp(player.y+Math.sin(a)*175,110,H-75)},d=dist(candidate,player);if(d>score){point=candidate;score=d}}return point}
 function spawnHazard(){const h=hazardTypes[hazardIndex++%hazardTypes.length],warning=hazardWarning,point=warning||safeHazardPosition();hazards.push({x:point.x,y:point.y,r:warning?.r??rand(42,66),life:7,max:7,...h});if(hazards.length>3)hazards.shift();hazardWarning=null;burst(hazards[hazards.length-1].x,hazards[hazards.length-1].y,h.color,18,85);toast('ARENA HAZARD · '+h.name)}
@@ -198,6 +185,16 @@ const combatState={
  dist,playTone,rand,updateLifetime,missionEvent,saveMeta,toast,$,riftPickup,showUpgrades:(...args)=>showUpgrades(...args)
 };
 ({fire,burst,combatHitEffect,combatDestroyEffect,collect,gain}=createCombatSystem(combatState));
+const playerActions=createPlayerActions({
+ get mode(){return mode},set mode(v){mode=v},get dashCooldown(){return dashCooldown},set dashCooldown(v){dashCooldown=v},get player(){return player},
+ set dashTrailClock(v){dashTrailClock=v},set dashStrikeCount(v){dashStrikeCount=v},get lastMoveX(){return lastMoveX},get lastMoveY(){return lastMoveY},
+ set dashVX(v){dashVX=v},set dashVY(v){dashVY=v},set dashTimer(v){dashTimer=v},get upgrades(){return upgrades},
+ get invuln(){return invuln},set invuln(v){invuln=v},burst:(...a)=>burst(...a),playTone,haptic,$,
+ get killStreak(){return killStreak},set killStreak(v){killStreak=v},get streakClock(){return streakClock},set streakClock(v){streakClock=v},
+ get foes(){return foes},dist,get hp(){return hp},set hp(v){hp=v},get metaData(){return metaData},
+ set flash(v){flash=v},set shake(v){shake=v},updateHud,end
+});
+({activateDash,damagePlayer}=playerActions);
 const bossState={
  get player(){return player},get hostileBullets(){return hostileBullets},get impactRings(){return impactRings},
  get score(){return score},set score(v){score=v},get wave(){return wave},get metaData(){return metaData},
