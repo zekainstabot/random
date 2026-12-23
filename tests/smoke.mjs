@@ -188,7 +188,7 @@ for (const feature of [
  'dashTimer=.17',
  'invuln=Math.max(invuln,.28)',
  "if(dashTimer>0){player.vx=dashVX;player.vy=dashVY}",
- "if(e.key==='Shift')activateDash()",
+ "if (e.key === 'Shift') activateDash();",
  "killStreak=0;streakClock=0;$('streak-hud').classList.add('hidden')",
  "metaData.credits+=20;const bossRelics=",
  "wave%5===0",
