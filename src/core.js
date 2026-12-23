@@ -9,6 +9,8 @@ const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/
 const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');
 const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');
 const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');
+const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');
+let activateDash,damagePlayer;
 let upgradeAvailable,showUpgrades;
 let upgradePool,evolutionPool;
 let fire,burst,combatHitEffect,combatDestroyEffect,collect,gain;
