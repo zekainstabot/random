@@ -3,6 +3,7 @@
 const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');
 const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');
 const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/catalogs.mjs');
+const {bindInput}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/input.mjs');
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),shield:$('shield'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
@@ -317,12 +318,15 @@ function draw(){ctx.save();if(shake)ctx.translate(rand(-shake,shake),rand(-shake
  if(flash>0){ctx.fillStyle='rgba(255,60,120,'+(flash*1.5)+')';ctx.fillRect(0,0,W,H)}
  ctx.restore()}
 function loop(now){if(mode!=='playing')return;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
-function pointerPos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-canvas.addEventListener('pointerdown',e=>{if(mode!=='playing')return;pointer={...pointerPos(e),active:true};canvas.setPointerCapture?.(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(pointer.active)pointer={...pointerPos(e),active:true}});
-canvas.addEventListener('pointerup',()=>pointer.active=false);canvas.addEventListener('pointercancel',()=>pointer.active=false);addEventListener('blur',()=>{keys={};pointer.active=false});
-addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='Shift')activateDash();if(e.key==='Escape'||e.key==='p'){if(mode==='playing')pause();else if(mode==='paused')resume()}});
-addEventListener('keyup',e=>keys[e.key]=false);$('dash-button').addEventListener('click',activateDash);document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing')pause()});
-$('mission-toggle').addEventListener('click',()=>{const panel=$('mission-panel'),open=panel.classList.toggle('hidden')===false;$('mission-toggle').setAttribute('aria-expanded',String(open))});$('store-open').addEventListener('click',()=>{renderShop();$('store').classList.remove('hidden')});$('store-close').addEventListener('click',()=>{$('store').classList.add('hidden')});$('settings-open').addEventListener('click',()=>{renderSettings();$('settings').classList.remove('hidden')});$('settings-close').addEventListener('click',()=>$('settings').classList.add('hidden'));$('setting-sound').addEventListener('click',()=>toggleSetting('sound'));$('setting-haptics').addEventListener('click',()=>toggleSetting('haptics'));$('setting-shake').addEventListener('click',()=>toggleSetting('reducedShake'));$('progress-open').addEventListener('click',openProgress);$('progress-close').addEventListener('click',()=>{$('progress').classList.add('hidden')});$('daily-claim').addEventListener('click',()=>{renderDaily();$('daily-panel').classList.remove('hidden')});$('daily-collect').addEventListener('click',claimDaily);$('daily-close').addEventListener('click',()=>$('daily-panel').classList.add('hidden'));$('tutorial-open').addEventListener('click',()=>{$('tutorial').classList.remove('hidden')});$('tutorial-continue').addEventListener('click',launchAfterTutorial);$('tutorial-skip').addEventListener('click',launchAfterTutorial);$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('pause-restart').addEventListener('click',()=>{ui.pause.classList.add('hidden');start()});$('pause-menu').addEventListener('click',()=>{mode='menu';ui.pause.classList.add('hidden');ui.menu.classList.remove('hidden')});$('pause').addEventListener('click',pause);$('resume').addEventListener('click',resume);
-ui.best.textContent=fmt(best());draw();
+bindInput({
+  canvas,
+  getMode:()=>mode,
+  setMode:value=>{mode=value},
+  getPointer:()=>pointer,
+  setPointer:value=>{pointer=value},
+  setKey:(key,value)=>{keys[key]=value},
+  clearKeys:()=>{keys={}},
+  activateDash,pause,resume,renderShop,$,toggleSetting,renderSettings,
+  openProgress,renderDaily,claimDaily,launchAfterTutorial,start,ui,fmt,best,draw
+});
 })();
