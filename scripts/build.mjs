@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const modules = ['src/core.js', 'src/progression.js', 'src/runtime.js', 'src/bosses.js', 'src/combat.js', 'src/upgrades.js', 'src/world.js', 'src/render.js', 'src/input.js'];
-const bundle = (await Promise.all(modules.map(path => readFile(resolve(root, path), 'utf8')))).join('\\n');
+const bundle = (await Promise.all(modules.map(path => readFile(resolve(root, path), 'utf8')))).join('\n');
 const outputPath = resolve(root, 'game.js');
 if (process.argv.includes('--check')) {
   const current = await readFile(outputPath, 'utf8');
