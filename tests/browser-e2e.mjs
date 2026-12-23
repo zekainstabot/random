@@ -29,7 +29,7 @@ if (testHtml === html.toString() || !testHtml.includes('window.__testDash=') || 
 const server = createServer((req, res) => {
   if (req.url === '/storage.mjs' || req.url === '/math.mjs' || req.url === '/catalogs.mjs' || req.url === '/input.mjs' || req.url === '/render.mjs') {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
-    res.end(req.url === '/storage.mjs' ? storageSource : req.url === '/math.mjs' ? mathSource : req.url === '/catalogs.mjs' ? catalogsSource : inputSource);
+    res.end(req.url === '/storage.mjs' ? storageSource : req.url === '/math.mjs' ? mathSource : req.url === '/catalogs.mjs' ? catalogsSource : req.url === '/input.mjs' ? inputSource : renderSource);
     return;
   }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
