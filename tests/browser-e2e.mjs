@@ -8,10 +8,10 @@ const gameSource = await readFile(new URL('../game.js', import.meta.url), 'utf8'
 const storageSource = await readFile(new URL('../storage.mjs', import.meta.url), 'utf8');
 const mathSource = await readFile(new URL('../math.mjs', import.meta.url), 'utf8');
 const localGameSource = gameSource
-  .replace('https://raw.githubusercontent.com/zekainstabot/random/main/storage.mjs', './storage.mjs')
-  .replace('https://raw.githubusercontent.com/zekainstabot/random/main/math.mjs', './math.mjs');
+  .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs', './storage.mjs')
+  .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs', './math.mjs');
 const inlineHtml = html.toString()
-  .replace('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/game.js"></script>', '<script>\n' + localGameSource + '</script>');
+  .replace('<script src="https://cdn.jsdelivr.net/gh/zekainstabot/random@main/game.js"></script>', '<script>\n' + localGameSource + '</script>');
 if (inlineHtml === html.toString()) throw new Error('External game script could not be embedded in the E2E fixture');
 // Accelerate only the wave clock in this isolated test fixture so the real boss
 // spawn/combat code can be exercised without a two-minute CI wait.
