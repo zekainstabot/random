@@ -5,6 +5,8 @@ const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstab
 const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/catalogs.mjs');
 const {bindInput}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/input.mjs');
 const {createRenderer}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/render.mjs');
+const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/bosses.mjs');
+let bossPhaseUpdate,bossVolley,bossDefeat;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),shield:$('shield'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
@@ -134,57 +136,6 @@ function enemyTacticalAngle(e,baseAngle){
 
  return Math.atan2(ty,tx);
 }
-function bossPhaseUpdate(e,dt){
- const ratio=e.hp/e.max,next=ratio<=.33?3:ratio<=.66?2:1;
- if(next>e.phase){e.phase=next;e.warningClock=.82;e.warningAngle=Math.atan2(player.y-e.y,player.x-e.x);e.attackClock=Math.min(e.attackClock,.82);e.phaseFlash=.8;burst(e.x,e.y,e.c,22,150);impactRings.push({x:e.x,y:e.y,c:e.c,life:.62,max:.62,limit:Math.min(220,e.r*3.4)});toast(e.bossKind.toUpperCase()+' · PHASE '+next)}
- if(e.phaseFlash>0)e.phaseFlash=Math.max(0,e.phaseFlash-dt);
-}
-function bossVolley(e){
- const base=Math.atan2(player.y-e.y,player.x-e.x),phase=e.phase||1;
- const emit=(angle,speed,r,damage)=>{if(hostileBullets.length<72)hostileBullets.push({x:e.x+Math.cos(angle)*(e.r+5),y:e.y+Math.sin(angle)*(e.r+5),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,life:5,damage,c:e.c})};
- if(e.bossKind==='guardian'){
-  const count=phase===1?1:phase===2?3:5,fan=phase===2?.52:phase===3?1.12:.9;
-  for(let i=0;i<count;i++)emit(base+(i-(count-1)/2)*fan,phase===3?285:230,4,7);
- }else if(e.bossKind==='warden'){
-  const count=phase===3?7:5,fan=phase===3?1.05:.72;
-  for(let i=0;i<count;i++)emit(base+(i-(count-1)/2)*fan,phase===3?235:205,4,7);
-  if(phase>=2)emit(base,285,4,8);
-  if(phase===3)for(let i=0;i<2;i++)emit(base+(i?-.22:.22),250,3.5,6);
- }else if(phase===3){
-  const step=e.comboStep%3;
-  if(step===0){for(let i=0;i<20;i++)emit(i*Math.PI*2/20,185,5.5,9);e.nextAttackDelay=.62}
-  else if(step===1){for(let i=-3;i<=3;i++)emit(base+i*.16,265,4.5,10);e.nextAttackDelay=.62}
-  else{for(let i=0;i<16;i++)emit(i*Math.PI*2/16+.12,175,5,9);for(let i=-2;i<=2;i++)emit(base+i*.2,235,4.5,9);e.nextAttackDelay=1.65}
-  e.comboStep=(step+1)%3;
- }else{
-  const count=phase===1?10:phase===2?14:18;
-  for(let i=0;i<count;i++)emit(i*Math.PI*2/count,phase===2?150:phase===3?165:140,5,phase===3?8:9);
-  if(phase>=2)emit(base,245,5,10);
- }
-
- // Ten rotating signature patterns; only phase 2+ bosses use these on alternating volleys.
- if(phase>=2&&((e.volleyCount=(e.volleyCount||0)+1)%2===0)){
-  const step=(e.patternStep||0)%10;
-  if(step===0){for(let i=-1;i<=1;i++)emit(base+i*.24,275,4.2,7)}
-  else if(step===1){const rot=(e.patternStep||0)*.19;for(let i=0;i<8;i++)emit(rot+i*Math.PI/4,190,4.5,7)}
-  else if(step===2){for(let i=0;i<4;i++)emit(base+i*Math.PI/2,225,5,8)}
-  else if(step===3){for(let i=0;i<6;i++)emit(base+(i-2.5)*.19,245,3.8,6)}
-  else if(step===4){for(let i=-2;i<=2;i++)emit(base+i*.31,205,4.5,7)}
-  else if(step===5){for(let i=0;i<10;i++)if(i!==2&&i!==7)emit(i*Math.PI/5,180,4.2,7)}
-  else if(step===6){for(let i=-2;i<=2;i++)emit(base+Math.PI+i*.2,215,4.5,7)}
-  else if(step===7){const side=(e.patternStep||0)%4<2?1:-1;for(let i=0;i<5;i++)emit(base+side*(i-2)*.22,260,4,7)}
-  else if(step===8){for(let i=0;i<12;i++)emit(i*Math.PI/6+.13,165,4.8,7)}
-  else{for(let side of [-1,1])for(let i=-1;i<=1;i++)emit(base+side*(Math.PI*.5+i*.16),230,4.2,7)}
-  e.patternStep=(step+1)%10;
- }
- e.warningClock=0;e.warningAngle=base;
-}
-function bossDefeat(e){
- if(e.type!=='boss'||e.defeated)return;haptic([35,45,70]);playTone(180,.42,'triangle',.07,720);updateLifetime('bosses');missionEvent('boss');
- e.defeated=true;score+=500+wave*35;metaData.credits+=20;const bossRelics=[()=>{hp=Math.min(100,hp+20)},()=>{upgrades.shields=Math.min(3,upgrades.shields+1)},()=>{upgrades.damage=Math.min(3.2,upgrades.damage*1.12)},()=>{upgrades.rate=Math.min(3.2,upgrades.rate*1.12)},()=>{upgrades.speed=Math.min(2.2,upgrades.speed*1.1)},()=>{gain(10)},()=>{dashCooldown=0},()=>{metaData.credits+=10},()=>{upgrades.pierce=Math.min(5,upgrades.pierce+1)},()=>{upgrades.magnet=Math.min(4,upgrades.magnet*1.25)}];const relicIndex=Math.floor(Math.random()*bossRelics.length);bossRelics[relicIndex]();saveMeta();toast('BOSS RELIC '+(relicIndex+1)+'/10');burst(e.x,e.y,'#fff0a8',42,230);flash=.22;toast(e.bossKind.toUpperCase()+' DESTROYED · +20 CREDITS');
- bossCinematics.push({x:e.x,y:e.y,c:e.c,name:e.bossKind==='colossus'?'VOID COLOSSUS':e.bossKind==='warden'?'PRISM WARDEN':'RIFT GUARDIAN',sigil:e.sigil,life:3.1,max:3.1});
- orbs.push({x:e.x,y:e.y,vx:0,vy:0,r:11,value:Math.max(20,level*5),life:20});
-}
 function fire(){let target=null,md=Infinity;for(const e of foes){const d=dist(player,e);if(d<md){md=d;target=e}}if(!target)return;shotCount++;playTone(upgrades.spread>=2?310:upgrades.spread===1?360:430,.045,'square',.012,-90);const a=Math.atan2(target.y-player.y,target.x-player.x),sp=470,count=upgrades.spread>=2?5:upgrades.spread===1?3:1,fan=count===5?.52:.34,firstNewBullet=bullets.length;for(let i=0;i<count;i++){const angle=a+(i-(count-1)/2)*fan;if(bullets.length<180)bullets.push({x:player.x+Math.cos(angle)*15,y:player.y+Math.sin(angle)*15,vx:Math.cos(angle)*sp,vy:Math.sin(angle)*sp,r:4,life:1.25,pierce:upgrades.pierce,damageScale:count===1?1:.78,explosive:upgrades.explosive,evolvedNovaFan:upgrades.evolved.novaFan,ricochets:upgrades.ricochet,lastTarget:null})}if(upgrades.evolved.railstorm){for(let i=firstNewBullet;i<bullets.length;i++){bullets[i].pierce+=2;bullets[i].ricochets+=1}}if(upgrades.echo>0&&shotCount%5===0&&bullets.length<180){const angle=a;bullets.push({x:player.x+Math.cos(angle)*15,y:player.y+Math.sin(angle)*15,vx:Math.cos(angle)*sp,vy:Math.sin(angle)*sp,r:3.5,life:1.25,pierce:0,damageScale:.35+upgrades.echo*.1,explosive:0,ricochets:0,echo:true})}for(let i=0;i<2&&particles.length<220;i++)particles.push({x:player.x+Math.cos(a)*13,y:player.y+Math.sin(a)*13,vx:rand(-20,20),vy:rand(-20,20),life:.16,max:.16,r:rand(2,4),c:'#aafaff'})}
 function burst(x,y,c,n=12,power=120){if(impactRings.length<18)impactRings.push({x,y,c,life:.34,max:.34,limit:Math.min(190,power*.72)});for(let i=0;i<n&&particles.length<220;i++){const a=rand(0,Math.PI*2),s=rand(power*.25,power);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.65),max:.65,r:rand(1.5,4),c})}}
 function combatHitEffect(e,damage){if((e.impactCooldown||0)>0)return;e.impactCooldown=.075;const palette={drone:'#ff548e',stinger:'#ffb45c',brute:'#a58aff',splitter:'#ff79c6',sniper:'#ff6262',leechling:'#7dffb0',bomber:'#ffad57',bulwark:'#9b91ff',phantom:'#7cecff',hunter:'#ffdc72',swarmlet:'#ff8f9d',charger:'#ff884e',shielder:'#77aaff',boss:e.c||'#ff4e9b'};const color=e.guardUntil>time?'#b8c5ff':e.elite?'#ffe08a':palette[e.type]||e.c||'#62f5ff';burst(e.x+rand(-e.r*.18,e.r*.18),e.y+rand(-e.r*.18,e.r*.18),color,Math.min(7,3+Math.ceil(damage)),Math.min(82,34+damage*5))}
@@ -303,6 +254,16 @@ function update(dt){time+=dt;overdriveClock=Math.max(0,overdriveClock-dt);if(wav
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.3,dt);p.vy*=Math.pow(.3,dt);p.life-=dt;if(p.life<=0)particles.splice(i,1)}for(let i=impactRings.length-1;i>=0;i--){impactRings[i].life-=dt;if(impactRings[i].life<=0)impactRings.splice(i,1)}for(const e of foes){e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);e.statusFxClock=(e.statusFxClock||0)-dt;if(e.statusFxClock<=0&&(e.slowTimer>0||e.burnTimer>0||e.venomTimer>0)&&particles.length<210){e.statusFxClock=.24;const color=e.burnTimer>0?'#ff925c':e.venomTimer>0?'#7dff9c':'#8bdcff';particles.push({x:e.x+rand(-e.r*.5,e.r*.5),y:e.y+rand(-e.r*.5,e.r*.5),vx:rand(-18,18),vy:rand(-34,-8),life:.28,max:.28,r:rand(1.5,2.8),c:color})}}
  score+=dt*wave*.65;updateHud();
 }
+const bossState={
+ get player(){return player},get hostileBullets(){return hostileBullets},get impactRings(){return impactRings},
+ get score(){return score},set score(v){score=v},get wave(){return wave},get metaData(){return metaData},
+ get hp(){return hp},set hp(v){hp=v},get upgrades(){return upgrades},
+ get dashCooldown(){return dashCooldown},set dashCooldown(v){dashCooldown=v},
+ get bossCinematics(){return bossCinematics},get orbs(){return orbs},get level(){return level},
+ get flash(){return flash},set flash(v){flash=v},
+ haptic,playTone,updateLifetime,missionEvent,burst,toast,gain,saveMeta
+};
+({bossPhaseUpdate,bossVolley,bossDefeat}=createBossSystem(bossState));
 const draw=createRenderer({ctx,rand,clamp,getState:()=>({shake,W,H,time,ambientDust,stars,hazardWarning,hazards,waveAlert,wave,bossCinematics,bossIntro,orbs,hostileBullets,bullets,player,upgrades,foes,impactRings,particles,cosmeticCatalog,metaData,dashTimer,invuln,flash})});
 function loop(now){if(mode!=='playing')return;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
 bindInput({
