@@ -32,7 +32,7 @@ Then open `http://localhost:8000`. GitHub Pages deployment is not currently enab
 
 ## Development and tests
 
-The game is currently a self-contained `index.html`. Run the source smoke test:
+The game is split into a lightweight HTML shell (`index.html`) and the vanilla JavaScript runtime (`game.js`). It still runs directly from a static host with no build step or runtime dependencies. Run the source smoke test:
 
 ```sh
 node tests/smoke.mjs
