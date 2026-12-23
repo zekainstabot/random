@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const modules = ['src/core.js', 'src/progression.js', 'src/runtime.js', 'src/world.js', 'src/bootstrap.js'];
+const modules = ['src/core.js', 'src/runtime.js', 'src/world.js', 'src/bootstrap.js'];
 const coreSource = await readFile(resolve(root, 'src/core.js'), 'utf8');
 if (!coreSource.includes("const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');")) throw new Error('Core entry must import the native storage module.');
 if (!coreSource.includes("const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');")) throw new Error('Core entry must import the standalone math module.');
