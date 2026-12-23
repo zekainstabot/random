@@ -8,6 +8,7 @@ const coreSource = await readFile(resolve(root, 'src/core.js'), 'utf8');
 if (!coreSource.includes("const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');")) throw new Error('Core entry must import the native storage module.');
 if (!coreSource.includes("const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');")) throw new Error('Core entry must import the standalone math module.');
 if (!coreSource.includes("const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/catalogs.mjs');")) throw new Error('Core entry must import static progression catalogs.');
+if (!coreSource.includes("const {bindInput}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/input.mjs');")) throw new Error('Core entry must import the independent input module.');
 const bundle = (await Promise.all(modules.map(path => readFile(resolve(root, path), 'utf8')))).join('\n');
 const outputPath = resolve(root, 'game.js');
 if (process.argv.includes('--check')) {
