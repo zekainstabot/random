@@ -147,7 +147,7 @@ assert.ok(source.includes("metaData.claimed.includes('violet-trail')&&!metaData.
 for (const id of ['store','store-open','store-close','store-items','store-balance']) assert.ok(html.includes('id="'+id+'"'), 'hangar UI element: '+id);
 
 for (const feature of ['achievementCatalog','FIRST FLIGHT','CENTURY CLUB','BOSS HUNTER','SHARD HOARDER','DEEP RIFT','VETERAN PILOT','SIX FIGURES','FULL HANGAR','function achievementDone(a)','function renderAchievements()','function recordRun()','metaData.records=[run','metaData.bestScore=Math.max','metaData.achievementClaims.push(a.id)']) {
- assert.ok(source.includes(feature), 'pilot progression feature: '+feature);
+ assert.ok(combinedSource.includes(feature), 'pilot progression feature: '+feature);
 }
 assert.ok(html.includes('LOCAL TOP RUNS · THIS DEVICE'), 'local leaderboard is clearly labeled');
 for (const id of ['progress','progress-open','progress-close','achievement-list','record-list','progress-balance']) assert.ok(html.includes('id="'+id+'"'), 'pilot records UI element: '+id);
