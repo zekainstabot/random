@@ -7,6 +7,8 @@ const {bindInput}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@
 const {createRenderer}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/render.mjs');
 const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/bosses.mjs');
 const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');
+const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');
+let upgradePool,evolutionPool;
 let fire,burst,combatHitEffect,combatDestroyEffect,collect,gain;
 let bossPhaseUpdate,bossVolley,bossDefeat;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
