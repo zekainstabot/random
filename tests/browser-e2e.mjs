@@ -9,7 +9,7 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
   .replace('24-(time%24)', '3-(time%3)')
-  .replace('function activateDash(){if(mode', "window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode='playing';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});window.__testBossPhase=(ratio)=>{const e=foes.find(x=>x.type==='boss');if(!e)return null;e.hp=e.max*ratio;bossPhaseUpdate(e,0);updateHud();return e.phase};window.__testPlayer=()=>({x:player?.x||0,y:player?.y||0,w:W,h:H});function activateDash(){if(mode");
+  .replace('window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode='playing';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});window.__testBossPhase=(ratio)=>{const e=foes.find(x=>x.type==='boss');if(!e)return null;e.hp=e.max*ratio;bossPhaseUpdate(e,0);updateHud();return e.phase};window.__testPlayer=()=>({x:player?.x||0,y:player?.y||0,w:W,h:H});window.__testMeta=()=>({hasCosmetics:!!metaData.cosmetics&&Array.isArray(metaData.cosmetics.owned),hasSettings:!!metaData.settings,completedRuns:metaData.completedRuns||0});window.__testEnd=()=>end();function activateDash(){if(mode', "window.__testDash=()=>({x:lastMoveX,y:lastMoveY,vx:dashVX,vy:dashVY});window.__testQueueLevels=(amount)=>{xp=amount;mode='playing';gain(0);return {level,xp,need,mode}};window.__testProgress=()=>({level,xp,need,mode});window.__testBossPhase=(ratio)=>{const e=foes.find(x=>x.type==='boss');if(!e)return null;e.hp=e.max*ratio;bossPhaseUpdate(e,0);updateHud();return e.phase};window.__testPlayer=()=>({x:player?.x||0,y:player?.y||0,w:W,h:H});function activateDash(){if(mode");
 if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -198,11 +198,16 @@ try {
     const cdp = await mobile.context().newCDPSession(mobile);
     const x1 = Math.round(box.x + box.width * .5), y1 = Math.round(box.y + box.height * .55);
     const x2 = Math.round(box.x + box.width * .72), y2 = Math.round(box.y + box.height * .45);
+    const touchBefore = await mobile.evaluate(() => window.__testPlayer());
+    const targetX = x2 - box.x, targetY = y2 - box.y;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1, id: 1 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x2, y: y2, id: 1 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await mobile.waitForTimeout(500);
-    check(true, 'mobile canvas accepts touch drag events');
+    const touchAfter = await mobile.evaluate(() => window.__testPlayer());
+    const beforeTargetDistance = Math.hypot(touchBefore.x-targetX,touchBefore.y-targetY);
+    const afterTargetDistance = Math.hypot(touchAfter.x-targetX,touchAfter.y-targetY);
+    check(Math.hypot(touchAfter.x-touchBefore.x,touchAfter.y-touchBefore.y)>2 && afterTargetDistance<beforeTargetDistance, 'mobile touch drag moves the player toward the touch target', JSON.stringify({touchBefore,touchAfter,beforeTargetDistance,afterTargetDistance}));
   }
   await mobile.locator('#dash-button').tap();
   await mobile.waitForTimeout(150);
@@ -217,6 +222,33 @@ try {
   }));
   check(mobileOverflow.width <= mobileOverflow.viewport + 1, 'mobile layout has no horizontal page overflow', JSON.stringify(mobileOverflow));
   await mobile.close();
+
+  // Storage failures must not break startup, gameplay, or end-of-run handling.
+  const blockedStorage = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  const blockedErrors = [];
+  blockedStorage.on('pageerror', e => blockedErrors.push(e.message));
+  await blockedStorage.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Storage blocked', 'SecurityError'); } });
+  });
+  await blockedStorage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  check(await blockedStorage.locator('#menu').isVisible(), 'game starts when localStorage access is blocked');
+  const fallbackMeta = await blockedStorage.evaluate(() => window.__testMeta());
+  check(fallbackMeta.hasCosmetics && fallbackMeta.hasSettings, 'storage fallback preserves complete default metadata', JSON.stringify(fallbackMeta));
+  await blockedStorage.locator('#start').click();
+  await blockedStorage.locator('#tutorial-continue').click();
+  await blockedStorage.evaluate(() => window.__testEnd());
+  check(blockedErrors.length === 0, 'blocked storage does not crash game-over flow', blockedErrors.join('; '));
+  await blockedStorage.close();
+
+  const corruptStorage = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  const corruptErrors = [];
+  corruptStorage.on('pageerror', e => corruptErrors.push(e.message));
+  await corruptStorage.addInitScript(() => localStorage.setItem('neonRiftMetaV1', '{broken-json'));
+  await corruptStorage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  const corruptMeta = await corruptStorage.evaluate(() => window.__testMeta());
+  check(await corruptStorage.locator('#menu').isVisible() && corruptMeta.hasCosmetics && corruptMeta.hasSettings, 'corrupt save recovers to complete defaults', JSON.stringify(corruptMeta));
+  check(corruptErrors.length === 0, 'corrupt save produces no startup exception', corruptErrors.join('; '));
+  await corruptStorage.close();
 
   const passed = results.filter(x => x.passed).length;
   console.log(JSON.stringify({ passed, total: results.length, results, failures }, null, 2));
