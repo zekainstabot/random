@@ -70,6 +70,8 @@ assert.ok(source.includes("if(document.hidden&&mode==='playing')pause()"), 'back
 assert.ok(source.includes("bh.classList.remove('hidden')"), 'boss health HUD appears during boss encounters');
 assert.ok(source.includes("bh.classList.add('hidden')"), 'boss health HUD hides when no boss is active');
 
+assert.ok(storageSource.includes('raw.settings?.sound!==false') && storageSource.includes('raw.settings?.haptics!==false'), 'legacy settings are normalized in the persistence module');
+
 console.log('Neon Rift smoke test passed.');
 
 assert.ok(source.includes('upgrades.evolved.novaFan'), 'Nova Fan evolution state is tracked');
@@ -130,7 +132,7 @@ for (const feature of ['achievementCatalog','FIRST FLIGHT','CENTURY CLUB','BOSS 
 assert.ok(html.includes('LOCAL TOP RUNS · THIS DEVICE'), 'local leaderboard is clearly labeled');
 for (const id of ['progress','progress-open','progress-close','achievement-list','record-list','progress-balance']) assert.ok(html.includes('id="'+id+'"'), 'pilot records UI element: '+id);
 
-for (const feature of ['function playTone(freq=440','function haptic(pattern=18)','function renderSettings()','function toggleSetting(key)','AudioContext||window.webkitAudioContext','navigator.vibrate','playTone(upgrades.spread>=2?310','playTone(760,.08','haptic([35,45,70])','metaData.settings.reducedShake?','raw.settings?.sound!==false','raw.settings?.haptics!==false']) {
+for (const feature of ['function playTone(freq=440','function haptic(pattern=18)','function renderSettings()','function toggleSetting(key)','AudioContext||window.webkitAudioContext','navigator.vibrate','playTone(upgrades.spread>=2?310','playTone(760,.08','haptic([35,45,70])','metaData.settings.reducedShake?']) {
  assert.ok(source.includes(feature), 'settings and feedback feature: '+feature);
 }
 for (const id of ['settings','settings-open','settings-close','setting-sound','setting-haptics','setting-shake']) assert.ok(html.includes('id="'+id+'"'), 'settings UI element: '+id);
