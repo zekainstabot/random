@@ -11,7 +11,7 @@ const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainsta
 const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');
 const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');
 const {createProgressionSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs');
-let missionEvent,updateLifetime,selectMissions,renderMissions,openProgress,renderDaily,claimDaily,recordRun,renderShop;
+let missionEvent,updateLifetime,selectMissions,renderMissions,renderAchievements,openProgress,renderDaily,claimDaily,recordRun,renderShop;
 let activateDash,damagePlayer;
 let upgradeAvailable,showUpgrades;
 let upgradePool,evolutionPool;
@@ -142,7 +142,7 @@ function update(dt){time+=dt;overdriveClock=Math.max(0,overdriveClock-dt);if(wav
 ({upgradePool,evolutionPool}=createUpgradeCatalog({getUpgrades:()=>upgrades,getHp:()=>hp,setHp:v=>hp=v}));
 ({upgradeAvailable,showUpgrades}=createUpgradeSystem({get hp(){return hp},set hp(v){hp=v},get upgrades(){return upgrades},get upgradePool(){return upgradePool},get evolutionPool(){return evolutionPool},get ui(){return ui},$: $,get mode(){return mode},set mode(v){mode=v},toast,get xp(){return xp},get need(){return need},gain:(...args)=>gain(...args),updateHud,get score(){return score},set score(v){score=v},get last(){return last},set last(v){last=v},performanceNow:()=>performance.now(),requestFrame:fn=>requestAnimationFrame(fn),loop}));
 const progressionSystem=createProgressionSystem({get time(){return time},get wave(){return wave},get metaData(){return metaData},get missionPool(){return missionPool},get cosmeticCatalog(){return cosmeticCatalog},createAchievementCatalog,get score(){return score},set score(v){score=v},fmt,saveMeta,toast,$});
-({missionEvent,updateLifetime,selectMissions,renderMissions,openProgress,renderDaily,claimDaily,recordRun,renderShop}=progressionSystem);
+({missionEvent,updateLifetime,selectMissions,renderMissions,renderAchievements,openProgress,renderDaily,claimDaily,recordRun,renderShop}=progressionSystem);
 const combatState={
  get player(){return player},get foes(){return foes},get shotCount(){return shotCount},set shotCount(v){shotCount=v},
  get upgrades(){return upgrades},get bullets(){return bullets},get particles(){return particles},get impactRings(){return impactRings},
