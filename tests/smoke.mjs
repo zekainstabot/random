@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
-assert.ok(html.includes('<script src="./game.js"></script>'), 'external game script is loaded by the page');
+assert.ok(html.includes('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/game.js"></script>'), 'external game script is loaded by the page');
 new Script(source);
 for (const id of ['game', 'menu', 'upgrade', 'pause-screen', 'over', 'start', 'again', 'pause', 'resume']) {
   assert.ok(html.includes('id="' + id + '"'), 'required UI element: ' + id);
