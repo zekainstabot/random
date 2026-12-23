@@ -1,10 +1,16 @@
 # NEON RIFT
 
-A fast, mobile-first arcade survival game built with vanilla HTML, CSS and Canvas.
+A mobile-first arcade survival game built with vanilla HTML, CSS and Canvas. No build step or game engine is required.
 
 ## Play
 
-Open the GitHub Pages site after the first successful deployment:
+Run locally with any static HTTP server, for example:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000`. GitHub Pages deployment is not currently enabled; the Pages URL below is not a live deployment:
 `https://zekainstabot.github.io/random/`
 
 ## Controls
@@ -13,31 +19,31 @@ Open the GitHub Pages site after the first successful deployment:
 - **Keyboard:** WASD or arrow keys.
 - The ship fires automatically at the nearest enemy.
 - Collect energy shards to level up and choose an upgrade.
-- Press **P** or **Esc** to pause.
+- Press **P** or **Esc** to pause; press **Shift** to dash.
 
 ## Features
 
-- Three standard enemy archetypes plus a Rift Guardian boss every five waves.
-- Automatic targeting and projectile combat.
-- Six upgrade paths: damage, fire rate, movement, shard magnet, hull repair and piercing shots.
-- XP shards, evolving difficulty, score and locally saved best score.
-- Responsive layout, touch controls and reduced-motion-friendly simple effects.
-- No build step, game engine, account or external game service required.
+- Thirteen enemy archetypes, elite modifiers and three boss variants.
+- Automatic targeting, projectile combat, boss phases and telegraphed attacks.
+- A broad upgrade pool with weapon evolutions, drones, shields and defensive systems.
+- XP progression, missions, achievements, daily credits, ship cosmetics and local run records.
+- Responsive portrait/desktop layout, touch controls, pause/resume and reduced-shake setting.
+- Best score and meta-progression saved locally when browser storage is available; gameplay remains usable if storage is blocked.
 
-## Development
+## Development and tests
 
-The game is a single self-contained `index.html`. Run it with any static HTTP server, for example:
-
-```sh
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000`.
-
-Run the lightweight source smoke test with:
+The game is currently a self-contained `index.html`. Run the source smoke test:
 
 ```sh
 node tests/smoke.mjs
 ```
 
-GitHub Actions runs the source smoke test on pushes and pull requests. A Pages deployment is not enabled because the connected GitHub integration cannot create the repository Pages site.
+Run browser end-to-end tests (requires Playwright and Chromium):
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+node tests/browser-e2e.mjs
+```
+
+GitHub Actions runs source checks and browser E2E checks on pushes to `main`. Browser tests use Chromium emulation; they are not a substitute for testing on a physical phone.
