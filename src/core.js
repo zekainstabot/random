@@ -8,6 +8,8 @@ const {createRenderer}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/ra
 const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/bosses.mjs');
 const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');
 const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');
+const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');
+let upgradeAvailable,showUpgrades;
 let upgradePool,evolutionPool;
 let fire,burst,combatHitEffect,combatDestroyEffect,collect,gain;
 let bossPhaseUpdate,bossVolley,bossDefeat;
