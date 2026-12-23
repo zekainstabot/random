@@ -363,7 +363,7 @@ assert.ok(combinedSource.includes("e.type==='swarmlet'){\n  let cx=0,cy=0,sx=0,s
 assert.ok(combinedSource.includes("e.bossKind==='colossus')moveAngle+=Math.PI*.5*Math.sin(time*1.35+e.phase)"), "enemy tactics regression: colossus orbit");
 assert.ok(combinedSource.includes("if(guardTarget&&guardDist>72)"), "enemy tactics regression: shielder escort");
 assert.ok(combinedSource.includes("e.attackClock<=.82&&e.warningClock<=0"), "enemy tactics regression: earlier boss telegraph");
-assert.ok(combinedSource.includes("e.warningClock=.82;e.warningAngle=Math.atan2(player.y-e.y,player.x-e.x);e.attackClock=Math.min(e.attackClock,.82)"), "enemy tactics regression: boss phase telegraph");
+assert.ok(combinedSource.includes("e.warningClock=.82;e.warningAngle=Math.atan2(s.player.y-e.y,s.player.x-e.x);e.attackClock=Math.min(e.attackClock,.82)"), "enemy tactics regression: boss phase telegraph");
 assert.ok(combinedSource.includes("phase===3?1.12:.9"), "enemy tactics regression: guardian wide final fan");
 assert.ok(combinedSource.includes("phase===1?10:phase===2?14:18"), "enemy tactics regression: colossus phase radial");
 assert.ok(combinedSource.includes("if(e.phase>=2&&foes.length<26)spawnEnemy()"), "enemy tactics regression: bounded swarm reinforcement");
@@ -389,7 +389,7 @@ assert.ok(combinedSource.includes("(bossIntro.sigil||'RIFT').replaceAll('_',' ')
 assert.ok(combinedSource.includes("e.bossKind==='warden'?-1.05:1.35"), 'boss types have different orbit animation directions');
 assert.ok(combinedSource.includes("e.bossKind==='warden'?[5,5]:[11,5]"), 'boss types use distinct orbit patterns');
 assert.ok(combinedSource.includes("if(e.bossKind==='warden'){ctx.rotate(Math.PI/4)"), 'Prism Warden has a distinct diamond core');
-assert.ok(combinedSource.includes("impactRings.push({x:e.x,y:e.y,c:e.c,life:.62,max:.62"), 'boss phase transitions create a large energy pulse');
+assert.ok(combinedSource.includes("s.impactRings.push({x:e.x,y:e.y,c:e.c,life:.62,max:.62"), 'boss phase transitions create a large energy pulse');
 assert.ok(combinedSource.includes("sigil:e.sigil,life:3.1,max:3.1"), 'boss defeat cinematic preserves the defeated sigil');
 assert.ok(combinedSource.includes("(fx.sigil||'RIFT')+' SIGIL · CORE COLLAPSED'"), 'boss defeat cinematic names the defeated sigil');
 
