@@ -8,7 +8,7 @@ function upgradeAvailable(u){
  if(u.id==='rate')return s.upgrades.rate<3.2;
  if(u.id==='speed')return s.upgrades.speed<2.2;
  if(u.id==='magnet')return s.upgrades.magnet<4;
- if(Object.prototype.hasOwnProperty.call(levels,u.id))return (upgrades[u.id]||0)<levels[u.id];
+ if(Object.prototype.hasOwnProperty.call(levels,u.id))return (s.upgrades[u.id]||0)<levels[u.id];
  return false;
 }
 function showUpgrades(){
