@@ -1,12 +1,13 @@
-(()=>{
+(async()=>{
 'use strict';
+const metaStore=await import('https://raw.githubusercontent.com/zekainstabot/random/main/storage.mjs');
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),shield:$('shield'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
 let W=0,H=0,DPR=1,last=0,mode='menu',audioCtx=null,time=0,score=0,wave=1,hp=100,xp=0,level=1,need=8,shake=0,flash=0;
 let impactRings=[],hazards=[];let ambientDust=[];let hazardWarning=null,waveAlert=null,hazardClock=7,hazardIndex=0,pulseClock=12,shotCount=0,playerSlow=0,missionState=[],missionTick=0,tutorialPending=false,killStreak=0,streakClock=0,streakRewardMark=0,waveGrace=0,dashCooldown=0,dashTimer=0,dashVX=0,dashVY=0,dashTrailClock=0,lastMoveX=0,lastMoveY=-1,metaData={version:1,kills:0,bosses:0,shards:0,runs:0,bestWave:1,credits:0,claimed:[],achievementClaims:[],records:[],bestScore:0,settings:{sound:true,haptics:true,reducedShake:false},cosmetics:{owned:["hull-cyan","trail-cyan"],hull:"hull-cyan",trail:"trail-cyan"}};let player,bullets=[],hostileBullets=[],foes=[],orbs=[],particles=[],stars=[],bossCinematics=[],bossIntro=null,keys={},pointer={x:0,y:0,active:false},spawnClock=0,fireClock=0,droneClock=0,invuln=0,overdriveClock=0,dashStrikeCount=0,toastClock=0,bossWaveSpawned=0;
 let upgrades={damage:1,rate:1,speed:1,magnet:1,health:0,pierce:0,drones:0,shields:0,spread:0,explosive:0,chain:0,evolved:{novaFan:false,stormArray:false,bombardDrones:false,thermalReactor:false,plagueBloom:false,railstorm:false,tempestCore:false,aegisNova:false,phantomDrive:false,salvageSingularity:false},armor:0,crit:0,scavenger:0,regen:0,xpBoost:0,overclock:0,thorns:0,capacitor:0,fortune:0,secondWind:0,freeze:0,burn:0,venom:0,ricochet:0,leech:0,pulse:0,echo:0,bounty:0,phase:0};
-const bestKey='neonrift-best-v1',metaKey='neonRiftMetaV1',metaStore=window.NeonRiftStorage;
+const bestKey='neonrift-best-v1',metaKey='neonRiftMetaV1';
 function createDefaultMeta(){return metaStore.createDefaultMeta()}
 function loadMeta(){metaData=metaStore.loadMeta(window,metaKey)}
 function saveMeta(){metaStore.saveMeta(window,metaKey,metaData)}
