@@ -83,7 +83,7 @@ assert.ok(combinedSource.includes('if(absorbed){upgrades.shields--;') && combine
 assert.ok(combinedSource.includes("invuln=Math.max(invuln,savedBySecondWind?2:.7+upgrades.phase*.18)"), 'Second Wind keeps its extended invulnerability window');
 assert.ok(combinedSource.includes("Math.min(3,upgrades.drones+1)"), 'drone count is capped');
 assert.ok(combinedSource.includes("Math.min(3,upgrades.shields+1)"), 'shield charges are capped');
-assert.ok(combinedSource.includes("count=upgrades.spread>=2?5:upgrades.spread===1?3:1"), 'spread upgrade fires 3 or 5 projectiles');
+assert.ok(combinedSource.includes("count=s.upgrades.spread>=2?5:s.upgrades.spread===1?3:1"), 'spread upgrade fires 3 or 5 projectiles');
 assert.ok(combinedSource.includes('const radius=(34+b.explosive*13)*(b.evolvedNovaFan?1.45:1)'), 'explosive rounds have scalable area damage and Nova Fan evolution');
 assert.ok(combinedSource.includes('Math.min(2,upgrades.spread+1)'), 'spread upgrade is capped at two levels');
 assert.ok(combinedSource.includes('Math.min(3,upgrades.explosive+1)'), 'explosive upgrade is capped at three levels');
