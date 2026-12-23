@@ -84,6 +84,10 @@ for (const feature of ['const cosmeticCatalog=','function renderShop()','hull-vi
 assert.ok(source.includes('metaData.credits-=item.cost'), 'purchases deduct persistent credits');
 assert.ok(source.includes('saveMeta();renderShop()'), 'purchases and equipment changes persist and refresh');
 assert.ok(source.includes('raw.cosmetics?.owned'), 'older save files safely receive default cosmetics');
+assert.ok(source.includes("{id:'drones',ico:'✧',name:'ORBITAL DRONE'"), 'Orbital Drone upgrade ID matches its progression counter');
+assert.ok(source.includes("{id:'shields',ico:'⬡',name:'AEGIS SHIELD'"), 'Aegis Shield upgrade ID matches its progression counter');
+assert.ok(source.includes('function createDefaultMeta()') && source.includes('catch(_){metaData=createDefaultMeta()}'), 'storage recovery restores the complete metadata shape');
+assert.ok(source.includes('function best(){try{') && source.includes('try{localStorage.setItem(bestKey,String(b))}catch(_){}'), 'best-score storage failures are safely contained');
 
 assert.ok(html.includes('ACTIVE DIRECTIVES'), 'mission panel heading is present in UI');
 
