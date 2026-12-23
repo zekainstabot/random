@@ -10,7 +10,7 @@ const modulePaths = ['src/core.js','src/progression.js','src/runtime.js','src/bo
 const modularSource = modulePaths.map(path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')).join('\n');
 assert.equal(modularSource, source, 'generated runtime bundle exactly matches the ordered source modules');
 assert.ok(!html.includes('storage.js'), 'legacy global storage script is not loaded');
-assert.ok(html.includes('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/game.js"></script>'), 'external game runtime is loaded by the page');
+assert.ok(html.includes('<script src="https://cdn.jsdelivr.net/gh/zekainstabot/random@main/game.js"></script>'), 'external game runtime is loaded by the page');
 new Script(source);
 const store = await import('../storage.mjs');
 const math = await import('../math.mjs');
@@ -18,7 +18,7 @@ assert.equal(math.clamp(9, 0, 5), 5, 'clamp utility respects upper bounds');
 assert.equal(math.dist({x:0,y:0},{x:3,y:4}), 5, 'distance utility returns Euclidean distance');
 assert.equal(math.fmt(42), '000042', 'score formatter preserves six-digit display');
 assert.ok(mathSource.includes('export const clamp') && mathSource.includes('export const dist'), 'pure math helpers are exported from their own module');
-assert.ok(source.includes("await import('https://raw.githubusercontent.com/zekainstabot/random/main/math.mjs')"), 'runtime imports pure math module');
+assert.ok(source.includes("await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs')"), 'runtime imports pure math module');
 const defaults = store.createDefaultMeta();
 assert.equal(defaults.version, 1, 'storage defaults use schema version 1');
 assert.equal(JSON.stringify(defaults.cosmetics.owned), JSON.stringify(['hull-cyan', 'trail-cyan']), 'storage defaults retain starter cosmetics');
