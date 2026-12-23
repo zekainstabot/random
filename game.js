@@ -28,9 +28,7 @@ function renderSettings(){
  for(const [id,key] of pairs){const btn=$(id),on=!!metaData.settings[key];btn.textContent=on?'ON':'OFF';btn.classList.toggle('off',!on);btn.setAttribute('aria-pressed',String(on))}
 }
 function toggleSetting(key){metaData.settings[key]=!metaData.settings[key];saveMeta();renderSettings();if(key==='sound'&&metaData.settings.sound)playTone(620,.09,'triangle',.04,180)}
-
 loadMeta();if(metaData.claimed.includes('violet-trail')&&!metaData.cosmetics.owned.includes('trail-violet')){metaData.cosmetics.owned.push('trail-violet');saveMeta()}
-const missionPool=[{id:'kills',name:'SWARM BREAKER',desc:'Destroy 35 enemies',goal:35},{id:'boss',name:'GIANT SLAYER',desc:'Defeat 1 Rift boss',goal:1},{id:'shards',name:'ENERGY HUNTER',desc:'Collect 18 energy shards',goal:18},{id:'survive',name:'STAY ALIVE',desc:'Survive for 120 seconds',goal:120},{id:'wave',name:'FRONTIER PUSH',desc:'Reach wave 4',goal:4}];
 function missionValue(m){return m.id==='kills'||m.id==='boss'||m.id==='shards'?m.progress:m.id==='survive'?Math.floor(time):wave}
 function renderMissions(){const list=$('mission-list');if(!list)return;list.innerHTML='';let done=0;for(const m of missionState){const value=Math.min(m.goal,missionValue(m));if(m.done)done++;const row=document.createElement('div');row.className='mission-row';row.innerHTML='<strong><span>'+m.name+'</span><span>'+(m.done?'✓':value+'/'+m.goal)+'</span></strong><small>'+m.desc+(m.done?' · +25 RIFT CREDITS':'')+'</small><div class="mission-bar"><i style="width:'+(value/m.goal*100)+'%"></i></div>';list.appendChild(row)}$('mission-count').textContent=done+'/3';$('meta-progress').textContent='LIFETIME KILLS '+metaData.kills+' · BOSSES '+metaData.bosses+' · '+metaData.credits+' RIFT CREDITS'}
 function missionEvent(id,n=1){for(const m of missionState){if(m.id!==id||m.done)continue;m.progress=Math.min(m.goal,m.progress+n);if(m.progress>=m.goal){m.done=true;metaData.credits+=25;score+=250;toast('DIRECTIVE COMPLETE · +25 CREDITS');saveMeta()}}renderMissions()}
@@ -72,7 +70,6 @@ function recordRun(){
  metaData.records=[run,...(Array.isArray(metaData.records)?metaData.records:[])].sort((a,b)=>b.score-a.score).slice(0,5);
  metaData.bestScore=Math.max(Number(metaData.bestScore)||0,score);
 }
-const cosmeticCatalog=[{id:'hull-cyan',type:'hull',name:'CYAN CORE',desc:'Standard issue hull',cost:0,color:'#62f5ff'},{id:'hull-violet',type:'hull',name:'VOID AMETHYST',desc:'Deep violet armor finish',cost:75,color:'#b28aff'},{id:'hull-crimson',type:'hull',name:'CRIMSON EDGE',desc:'Hot red combat plating',cost:140,color:'#ff4e9b'},{id:'hull-gold',type:'hull',name:'SOLAR GOLD',desc:'Rare golden hull finish',cost:240,color:'#ffd36a'},{id:'trail-cyan',type:'trail',name:'ION STREAM',desc:'Classic cyan engine trail',cost:0,color:'#62f5ff'},{id:'trail-violet',type:'trail',name:'VIOLET RIFT',desc:'Purple plasma engine trail',cost:100,color:'#b28aff'},{id:'trail-ember',type:'trail',name:'EMBER WAKE',desc:'Burning orange engine trail',cost:160,color:'#ff9b55'}];
 function renderShop(){const list=$('store-items');if(!list)return;$('store-balance').textContent=metaData.credits+' RIFT CREDITS';list.innerHTML='';for(const item of cosmeticCatalog){const owned=metaData.cosmetics.owned.includes(item.id),equipped=metaData.cosmetics[item.type]===item.id;const card=document.createElement('div');card.className='store-item';card.innerHTML='<div class="store-swatch" style="background:'+item.color+';color:'+item.color+'"></div><b>'+item.name+'</b><small>'+item.desc+'</small><button data-cosmetic="'+item.id+'">'+(equipped?'EQUIPPED':owned?'EQUIP':item.cost+' CREDITS')+'</button>';const btn=card.querySelector('button');btn.disabled=equipped;btn.addEventListener('click',()=>{if(owned){metaData.cosmetics[item.type]=item.id;saveMeta();renderShop();return}if(metaData.credits<item.cost){toast('NOT ENOUGH RIFT CREDITS');return}metaData.credits-=item.cost;metaData.cosmetics.owned.push(item.id);metaData.cosmetics[item.type]=item.id;saveMeta();renderShop();toast(item.name+' UNLOCKED')});list.appendChild(card)}}
 function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<600?1.5:2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);if(player){player.x=clamp(player.x,24,W-24);player.y=clamp(player.y,70,H-45)}stars=Array.from({length:Math.floor(W*H/8500)},()=>({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),p:rand(0,6.28)}));ambientDust=Array.from({length:Math.min(54,Math.max(22,Math.floor(W*H/18000)))},()=>({x:Math.random()*W,y:Math.random()*H,r:rand(.7,1.8),v:rand(5,17),a:rand(.18,.58),p:rand(0,6.28)}))}
 addEventListener('resize',resize,{passive:true});resize();
@@ -137,7 +134,6 @@ function enemyTacticalAngle(e,baseAngle){
  if(e.type==='charger'){tx+=Math.cos(pa)*.3;ty+=Math.sin(pa)*.3}
  // 10) elites press more aggressively without changing their health or damage.
  if(e.elite){tx+=Math.cos(pa)*.12;ty+=Math.sin(pa)*.12}
-
  return Math.atan2(ty,tx);
 }
 function bossPhaseUpdate(e,dt){
@@ -167,7 +163,6 @@ function bossVolley(e){
   for(let i=0;i<count;i++)emit(i*Math.PI*2/count,phase===2?150:phase===3?165:140,5,phase===3?8:9);
   if(phase>=2)emit(base,245,5,10);
  }
-
  // Ten rotating signature patterns; only phase 2+ bosses use these on alternating volleys.
  if(phase>=2&&((e.volleyCount=(e.volleyCount||0)+1)%2===0)){
   const step=(e.patternStep||0)%10;
