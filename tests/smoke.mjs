@@ -119,7 +119,7 @@ assert.ok(combinedSource.includes("e.bossKind==='colossus'"), 'Colossus has phas
 assert.ok(combinedSource.includes('e.warningClock=.82'), 'heavy boss attacks have an earlier telegraph warning');
 assert.ok(combinedSource.includes('e.warningAngle'), 'boss telegraph tracks its attack direction');
 assert.ok(combinedSource.includes('function bossDefeat(e)'), 'boss defeat reward handler exists');
-assert.ok(combinedSource.includes('score+=500+wave*35'), 'boss defeat grants a scaling score bonus');
+assert.ok(combinedSource.includes('s.score+=500+s.wave*35'), 'boss defeat grants a scaling score bonus');
 assert.ok(combinedSource.includes("' DESTROYED · +20 CREDITS'"), 'boss defeat grants credits with a clear reward notification');
 assert.ok(combinedSource.includes("bossIntro={name:bossKind==='colossus'?'VOID COLOSSUS':bossKind==='warden'?'PRISM WARDEN':'RIFT GUARDIAN'"), 'all boss types have a cinematic entrance');
 assert.ok(combinedSource.includes('bossCinematics=[]'), 'cinematic boss effects reset between runs');
@@ -554,7 +554,7 @@ for(let i=0;i<qualityChecks.length;i++)assert.ok((i===42||i===43||i===45||i===47
 // Four new evolutions and 100 unique source-invariant checks.
 assert.ok(combinedSource.includes("completedRuns||0"), "new evolution regression: FIRST FLIGHT now tracks completed runs");
 assert.ok(combinedSource.includes("metaData.completedRuns=(metaData.completedRuns||0)+1"), "new evolution regression: completed run counter increments");
-assert.ok(combinedSource.includes("upgrades.speed=Math.min(2.2,upgrades.speed*1.1)"), "new evolution regression: boss relic speed respects cap");
+assert.ok(combinedSource.includes("s.upgrades.speed=Math.min(2.2,s.upgrades.speed*1.1)"), "new evolution regression: boss relic speed respects cap");
 assert.ok(combinedSource.includes("dashTrailClock=0;dashStrikeCount=0;let dx="), "new evolution regression: dash timer resets");
 assert.ok(combinedSource.includes("id:'tempestCore'"), "new evolution regression: Tempest Core registered");
 assert.ok(combinedSource.includes("id:'aegisNova'"), "new evolution regression: Aegis Nova registered");
