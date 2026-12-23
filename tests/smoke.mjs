@@ -7,6 +7,7 @@ const source = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
 const storageSource = readFileSync(new URL('../storage.mjs', import.meta.url), 'utf8');
 const mathSource = readFileSync(new URL('../math.mjs', import.meta.url), 'utf8');
 const catalogsSource = readFileSync(new URL('../catalogs.mjs', import.meta.url), 'utf8');
+const combinedSource = source + '\n' + catalogsSource;
 const modulePaths = ['src/core.js','src/progression.js','src/runtime.js','src/bosses.js','src/combat.js','src/upgrades.js','src/world.js','src/render.js','src/input.js'];
 const modularSource = modulePaths.map(path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')).join('\n');
 assert.equal(modularSource, source, 'generated runtime bundle exactly matches the ordered source modules');
@@ -122,14 +123,14 @@ assert.ok(source.includes("FINAL THREAT"), 'final boss entrance has a title card
 assert.ok(source.includes('bossCinematics[i].life-=dt'), 'boss defeat animation advances independently');
 
 for (const feature of ['neonRiftMetaV1','function loadMeta()','function saveMeta()','missionPool','function selectMissions()','function missionEvent(id,n=1)','function updateLifetime(id,n=1)','SWARM BREAKER','GIANT SLAYER','ENERGY HUNTER','STAY ALIVE','FRONTIER PUSH','mission-toggle','mission-panel','metaData.runs++','missionEvent(\'survive\',1)','updateLifetime(\'bosses\')','updateLifetime(\'kills\')','updateLifetime(\'shards\')','PERMANENT UNLOCK']) {
-  assert.ok(source.includes(feature), 'mission and permanent challenge feature: ' + feature);
+  assert.ok(combinedSource.includes(feature), 'mission and permanent challenge feature: ' + feature);
 }
 assert.ok(source.includes("metaData.claimed.includes('aegis-start')?1:0"), 'permanent boss milestone grants a capped starting shield');
 assert.ok(source.includes("metaData.kills>=100"), 'lifetime kill milestone unlocks permanent reward');
 assert.ok(source.includes("metaData.bosses>=10"), 'lifetime boss milestone unlocks permanent reward');
 
 for (const feature of ['const cosmeticCatalog=','function renderShop()','hull-violet','hull-crimson','hull-gold','trail-violet','trail-ember','metaData.cosmetics.owned','metaData.cosmetics[item.type]=item.id','NOT ENOUGH RIFT CREDITS','data-cosmetic','cosmeticCatalog.find(c=>c.id===metaData.cosmetics.hull)','cosmeticCatalog.find(c=>c.id===metaData.cosmetics.trail)','metaData.cosmetics.owned.push(\'trail-violet\')']) {
- assert.ok(source.includes(feature), 'ship hangar feature: '+feature);
+ assert.ok(combinedSource.includes(feature), 'ship hangar feature: '+feature);
 }
 assert.ok(source.includes('metaData.credits-=item.cost'), 'purchases deduct persistent credits');
 assert.ok(source.includes('saveMeta();renderShop()'), 'purchases and equipment changes persist and refresh');
