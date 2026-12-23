@@ -85,9 +85,9 @@ for (const id of ['tutorial','tutorial-open','tutorial-continue','tutorial-skip'
   assert.ok(html.includes('id="' + id + '"'), 'new pilot experience UI: ' + id);
 }
 for (const feature of ['function launchAfterTutorial()','metaData.tutorialSeen','function localDayKey()','function renderDaily()','function claimDaily()','metaData.dailyClaim===localDayKey()','metaData.credits+=30','visibilitychange']) {
-  assert.ok(source.includes(feature), 'new pilot experience feature: ' + feature);
+  assert.ok(combinedSource.includes(feature), 'new pilot experience feature: ' + feature);
 }
-assert.ok(source.includes("if(document.hidden&&mode==='playing')pause()"), 'backgrounding the game auto-pauses safely');
+assert.ok(inputSource.includes("if (document.hidden && getMode() === 'playing') pause();"), 'backgrounding the game auto-pauses safely');
 assert.ok(source.includes("bh.classList.remove('hidden')"), 'boss health HUD appears during boss encounters');
 assert.ok(source.includes("bh.classList.add('hidden')"), 'boss health HUD hides when no boss is active');
 
