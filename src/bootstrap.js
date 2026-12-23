@@ -12,6 +12,16 @@ const combatState={
  dist,playTone,rand,updateLifetime,missionEvent,saveMeta,toast,$,riftPickup,showUpgrades:(...args)=>showUpgrades(...args)
 };
 ({fire,burst,combatHitEffect,combatDestroyEffect,collect,gain}=createCombatSystem(combatState));
+const playerActions=createPlayerActions({
+ get mode(){return mode},set mode(v){mode=v},get dashCooldown(){return dashCooldown},set dashCooldown(v){dashCooldown=v},get player(){return player},
+ set dashTrailClock(v){dashTrailClock=v},set dashStrikeCount(v){dashStrikeCount=v},get lastMoveX(){return lastMoveX},get lastMoveY(){return lastMoveY},
+ set dashVX(v){dashVX=v},set dashVY(v){dashVY=v},set dashTimer(v){dashTimer=v},get upgrades(){return upgrades},
+ get invuln(){return invuln},set invuln(v){invuln=v},burst:(...a)=>burst(...a),playTone,haptic,$,
+ get killStreak(){return killStreak},set killStreak(v){killStreak=v},get streakClock(){return streakClock},set streakClock(v){streakClock=v},
+ get foes(){return foes},dist,get hp(){return hp},set hp(v){hp=v},get metaData(){return metaData},
+ set flash(v){flash=v},set shake(v){shake=v},updateHud,end
+});
+({activateDash,damagePlayer}=playerActions);
 const bossState={
  get player(){return player},get hostileBullets(){return hostileBullets},get impactRings(){return impactRings},
  get score(){return score},set score(v){score=v},get wave(){return wave},get metaData(){return metaData},
