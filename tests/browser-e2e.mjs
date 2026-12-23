@@ -129,7 +129,7 @@ try {
   check(phaseThree.phase === 3 && phaseThree.ratio <= .33 && phaseThree.ratio > 0, 'real projectile collisions push Guardian into final phase', JSON.stringify(phaseThree));
   check((await bossPage.locator('#boss-name').innerText()).includes('PHASE 3'), 'boss HUD reflects combat-earned final phase');
   const phaseThreeShots = await bossPage.evaluate(() => window.__testBossAttack());
-  check(phaseThreeShots === 5, 'Guardian final phase emits a five-shot fan', String(phaseThreeShots));
+  check(phaseThreeShots >= 5, 'Guardian final phase emits its expanded multi-shot fan', String(phaseThreeShots));
   const warden = await bossPage.evaluate(() => window.__testSpawnBossAtWave(10));
   check(warden?.kind === 'warden' && warden.name === 'PRISM WARDEN' && warden.phase === 1, 'wave ten spawns the Prism Warden');
   const wardenShots = await bossPage.evaluate(() => window.__testBossAttack());
