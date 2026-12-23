@@ -4,8 +4,38 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+const storageSource = readFileSync(new URL('../storage.js', import.meta.url), 'utf8');
 assert.ok(html.includes('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/game.js"></script>'), 'external game script is loaded by the page');
+new Script(storageSource);
 new Script(source);
+const storageContext = { window: {} };
+new Script(storageSource).runInNewContext(storageContext);
+const store = storageContext.window.NeonRiftStorage;
+const defaults = store.createDefaultMeta();
+assert.equal(defaults.version, 1, 'storage defaults use schema version 1');
+assert.deepEqual(defaults.cosmetics.owned, ['hull-cyan', 'trail-cyan'], 'storage defaults retain starter cosmetics');
+const memory = new Map();
+const host = { localStorage: { getItem:key=>memory.get(key)??null, setItem:(key,value)=>memory.set(key,value) } };
+const loadedDefaults = store.loadMeta(host, 'meta');
+assert.equal(loadedDefaults.settings.sound, true, 'missing save loads complete settings defaults');
+assert.equal(store.saveMeta(host, 'meta', loadedDefaults), true, 'metadata saves successfully');
+assert.equal(store.loadMeta(host, 'meta').cosmetics.hull, 'hull-cyan', 'saved metadata round-trips');
+memory.set('meta', '{broken-json');
+assert.equal(store.loadMeta(host, 'meta').settings.haptics, true, 'corrupt JSON recovers to defaults');
+memory.set('meta', JSON.stringify({version:1,credits:42,settings:{sound:false},cosmetics:{owned:['hull-violet']}}));
+const migrated = store.loadMeta(host, 'meta');
+assert.equal(migrated.credits, 42, 'valid saved credits are retained');
+assert.equal(migrated.settings.sound, false, 'saved settings are retained');
+assert.equal(migrated.settings.haptics, true, 'missing settings are defaulted');
+assert.deepEqual(migrated.cosmetics.owned, ['hull-violet'], 'saved cosmetics are retained');
+const blocked = { get localStorage(){ throw new Error('blocked') } };
+assert.equal(store.loadMeta(blocked, 'meta').settings.sound, true, 'blocked storage returns defaults');
+assert.equal(store.saveMeta(blocked, 'meta', defaults), false, 'blocked storage save fails safely');
+assert.equal(store.best(blocked, 'best', {bestScore:77}), 77, 'best score falls back to metadata');
+assert.equal(store.setBest(blocked, 'best', 99), false, 'best score write fails safely');
+assert.equal(store.best(host, 'best', {bestScore:10}), 10, 'best score uses metadata fallback');
+store.setBest(host, 'best', 99);
+assert.equal(store.best(host, 'best', {bestScore:10}), 99, 'best score persists independently');
 for (const id of ['game', 'menu', 'upgrade', 'pause-screen', 'over', 'start', 'again', 'pause', 'resume']) {
   assert.ok(html.includes('id="' + id + '"'), 'required UI element: ' + id);
 }
