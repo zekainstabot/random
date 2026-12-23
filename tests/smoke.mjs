@@ -536,7 +536,7 @@ const qualityChecks=[
  "role=\"progressbar\" aria-label=\"Boss health\"",
  "bh.setAttribute('aria-valuenow',String(pct))",
  "aria-controls=\"mission-panel\" aria-expanded=\"false\"",
- "setAttribute('aria-expanded',String(open))",
+ "setAttribute('aria-expanded', String(open))",
  "aria-pressed=\"false\"",
  "$('pause').setAttribute('aria-pressed','true')",
  "$('pause').setAttribute('aria-pressed','false')",
