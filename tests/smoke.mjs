@@ -421,7 +421,7 @@ assert.ok(combinedSource.includes('hazardWarning=null;burst('), 'warning clears 
 // Enemy-specific combat impact and destruction effects.
 assert.ok(combinedSource.includes('function combatHitEffect(e,damage)'), 'enemy impacts have a dedicated effect helper');
 assert.ok(combinedSource.includes('e.impactCooldown=.075'), 'impact particles are throttled per enemy');
-assert.ok(combinedSource.includes("e.guardUntil>time?'#b8c5ff':e.elite?'#ffe08a'"), 'guarded and elite enemies use distinct impact colors');
+assert.ok(combinedSource.includes("e.guardUntil>s.time?'#b8c5ff':e.elite?'#ffe08a'"), 'guarded and elite enemies use distinct impact colors');
 assert.ok(combinedSource.includes('combatHitEffect(e,directDamage)'), 'direct projectile hits trigger impact feedback');
 assert.ok(combinedSource.includes('function combatDestroyEffect(e)'), 'enemy destruction has a dedicated effect helper');
 assert.ok(combinedSource.includes("e.type==='bulwark'||e.type==='brute'?20"), 'heavy enemies create stronger destruction bursts');
