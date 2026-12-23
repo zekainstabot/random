@@ -331,6 +331,7 @@ try {
     Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Storage blocked', 'SecurityError'); } });
   });
   await blockedStorage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await blockedStorage.waitForFunction(() => typeof window.__testMeta === 'function');
   check(await blockedStorage.locator('#menu').isVisible(), 'game starts when localStorage access is blocked');
   const fallbackMeta = await blockedStorage.evaluate(() => window.__testMeta());
   check(fallbackMeta.hasCosmetics && fallbackMeta.hasSettings, 'storage fallback preserves complete default metadata', JSON.stringify(fallbackMeta));
@@ -345,6 +346,7 @@ try {
   corruptStorage.on('pageerror', e => corruptErrors.push(e.message));
   await corruptStorage.addInitScript(() => localStorage.setItem('neonRiftMetaV1', '{broken-json'));
   await corruptStorage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await corruptStorage.waitForFunction(() => typeof window.__testMeta === 'function');
   const corruptMeta = await corruptStorage.evaluate(() => window.__testMeta());
   check(await corruptStorage.locator('#menu').isVisible() && corruptMeta.hasCosmetics && corruptMeta.hasSettings, 'corrupt save recovers to complete defaults', JSON.stringify(corruptMeta));
   check(corruptErrors.length === 0, 'corrupt save produces no startup exception', corruptErrors.join('; '));
