@@ -4,16 +4,7 @@ function renderMissions(){const list=$('mission-list');if(!list)return;list.inne
 function missionEvent(id,n=1){for(const m of missionState){if(m.id!==id||m.done)continue;m.progress=Math.min(m.goal,m.progress+n);if(m.progress>=m.goal){m.done=true;metaData.credits+=25;score+=250;toast('DIRECTIVE COMPLETE · +25 CREDITS');saveMeta()}}renderMissions()}
 function selectMissions(){const pool=missionPool.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}missionState=pool.slice(0,3).map(m=>({...m,progress:0,done:false}));renderMissions()}
 function updateLifetime(id,n=1){metaData[id]=(metaData[id]||0)+n;if(metaData.kills>=100&&!metaData.claimed.includes('violet-trail')){metaData.claimed.push('violet-trail');metaData.cosmetics.owned.push('trail-violet');metaData.credits+=100;toast('PERMANENT UNLOCK · VIOLET TRAIL')}if(metaData.bosses>=10&&!metaData.claimed.includes('aegis-start')){metaData.claimed.push('aegis-start');metaData.credits+=150;toast('PERMANENT UNLOCK · START SHIELD')}saveMeta();renderMissions()}
-const achievementCatalog=[
-{id:'first-run',name:'FIRST FLIGHT',desc:'Complete your first run.',goal:1,reward:20,value:()=>metaData.completedRuns||0},
-{id:'century',name:'CENTURY CLUB',desc:'Destroy 100 enemies across all runs.',goal:100,reward:50,value:()=>metaData.kills},
-{id:'boss-hunter',name:'BOSS HUNTER',desc:'Defeat 10 Rift bosses.',goal:10,reward:75,value:()=>metaData.bosses},
-{id:'shard-hoarder',name:'SHARD HOARDER',desc:'Collect 100 energy shards.',goal:100,reward:50,value:()=>metaData.shards},
-{id:'wave-ten',name:'DEEP RIFT',desc:'Reach wave 10 in a run.',goal:10,reward:60,value:()=>metaData.bestWave},
-{id:'veteran',name:'VETERAN PILOT',desc:'Start 10 runs.',goal:10,reward:50,value:()=>metaData.runs},
-{id:'six-figures',name:'SIX FIGURES',desc:'Set a best score of 100,000.',goal:100000,reward:100,value:()=>metaData.bestScore},
-{id:'collector',name:'FULL HANGAR',desc:'Own every hull and engine trail.',goal:7,reward:100,value:()=>metaData.cosmetics.owned.length}
-];
+const achievementCatalog=createAchievementCatalog(metaData);
 function achievementDone(a){return a.value()>=a.goal}
 function renderAchievements(){
  const list=$('achievement-list');if(!list)return;
