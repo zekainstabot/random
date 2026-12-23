@@ -40,7 +40,7 @@ assert.equal(store.best(host, 'best', {bestScore:10}), 99, 'best score persists 
 for (const id of ['game', 'menu', 'upgrade', 'pause-screen', 'over', 'start', 'again', 'pause', 'resume']) {
   assert.ok(html.includes('id="' + id + '"'), 'required UI element: ' + id);
 }
-for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'drones', 'droneClock', 'damageScale', 'shields', 'spread', 'explosive', 'FAN ARRAY', 'NOVA ROUNDS', 'chain', 'ARC CONDUCTOR', 'evolved', 'NOVA FAN', 'STORM ARRAY', 'BOMBARD DRONES', 'ORBITAL DRONE', 'AEGIS SHIELD', 'showUpgrades', 'damagePlayer', 'localStorage', 'pointerdown', 'keydown']) {
+for (const feature of ['spawnEnemy', 'spawnBoss', 'bossVolley', 'hostileBullets', 'bossKind', 'attackClock', 'drones', 'droneClock', 'damageScale', 'shields', 'spread', 'explosive', 'FAN ARRAY', 'NOVA ROUNDS', 'chain', 'ARC CONDUCTOR', 'evolved', 'NOVA FAN', 'STORM ARRAY', 'BOMBARD DRONES', 'ORBITAL DRONE', 'AEGIS SHIELD', 'showUpgrades', 'damagePlayer', 'metaStore', 'pointerdown', 'keydown']) {
   assert.ok(source.includes(feature), 'required gameplay feature: ' + feature);
 }
 assert.ok(source.includes("wave%15===0?'colossus'"), 'Colossus boss pattern exists');
@@ -112,11 +112,11 @@ for (const feature of ['const cosmeticCatalog=','function renderShop()','hull-vi
 }
 assert.ok(source.includes('metaData.credits-=item.cost'), 'purchases deduct persistent credits');
 assert.ok(source.includes('saveMeta();renderShop()'), 'purchases and equipment changes persist and refresh');
-assert.ok(source.includes('raw.cosmetics?.owned'), 'older save files safely receive default cosmetics');
+assert.ok(storageSource.includes('raw.cosmetics?.owned'), 'older save files safely receive default cosmetics');
 assert.ok(source.includes("{id:'drones',ico:'✧',name:'ORBITAL DRONE'"), 'Orbital Drone upgrade ID matches its progression counter');
 assert.ok(source.includes("{id:'shields',ico:'⬡',name:'AEGIS SHIELD'"), 'Aegis Shield upgrade ID matches its progression counter');
-assert.ok(source.includes('function createDefaultMeta()') && source.includes('catch(_){metaData=createDefaultMeta()}'), 'storage recovery restores the complete metadata shape');
-assert.ok(source.includes('function best(){try{') && source.includes('try{localStorage.setItem(bestKey,String(b))}catch(_){}'), 'best-score storage failures are safely contained');
+assert.ok(source.includes('function createDefaultMeta(){return metaStore.createDefaultMeta()}') && storageSource.includes('catch(_){return fallback}'), 'storage recovery restores the complete metadata shape');
+assert.ok(source.includes('function best(){return metaStore.best(window,bestKey,metaData)}') && source.includes('metaStore.setBest(window,bestKey,b)'), 'best-score storage failures are safely contained by the storage module');
 
 assert.ok(html.includes('ACTIVE DIRECTIVES'), 'mission panel heading is present in UI');
 
