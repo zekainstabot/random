@@ -9,7 +9,7 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
   .replace('24-(time%24)', '3-(time%3)')
-  .replace("function activateDash(){if(mode", "window.__testDash=()=>({vx:dashVX,vy:dashVY});window.__testPlayer=()=>({x:player?.x??0,y:player?.y??0,w:W,h:H});window.__testBossPhase=ratio=>{const boss=foes.find(e=>e.type==='boss');if(!boss)return 0;boss.hp=boss.max*ratio;bossPhaseUpdate(boss,0);updateHud();return boss.phase};window.__testQueueLevels=n=>{gain(n);return {level,mode,xp,need}};window.__testProgress=()=>({level,mode,xp,need});window.__testMeta=()=>({hasCosmetics:!!metaData.cosmetics&&Array.isArray(metaData.cosmetics.owned),hasSettings:!!metaData.settings,completedRuns:metaData.completedRuns||0});window.__testEnd=()=>end();function activateDash(){if(mode")
+  .replace("function activateDash(){if(mode", "window.__testDash=()=>({vx:dashVX,vy:dashVY});window.__testPlayer=()=>({x:player?.x??0,y:player?.y??0,w:W,h:H});window.__testCombatDamageBoss=ratio=>{const boss=foes.find(e=>e.type==='boss');let hits=0;while(boss&&foes.includes(boss)&&boss.hp/boss.max>ratio&&hits<2000){bullets.push({x:boss.x,y:boss.y,vx:0,vy:0,r:4,life:1,pierce:0,damageScale:1,explosive:0,evolvedNovaFan:false,ricochets:0,lastTarget:null});update(.001);hits++}if(boss&&foes.includes(boss)){update(.001);updateHud()}return {phase:boss?.phase||0,ratio:boss?boss.hp/boss.max:0,hits,alive:!!boss&&foes.includes(boss)}};window.__testBossAttack=()=>{const boss=foes.find(e=>e.type==='boss');if(!boss)return 0;const before=hostileBullets.length;bossVolley(boss);return hostileBullets.length-before};window.__testSpawnBossAtWave=n=>{foes=foes.filter(e=>e.type!=='boss');wave=n;spawnBoss();updateHud();const boss=foes.find(e=>e.type==='boss');return boss?{kind:boss.bossKind,name:boss.name,phase:boss.phase,hp:boss.hp,max:boss.max}:null};window.__testQueueLevels=n=>{gain(n);return {level,mode,xp,need}};window.__testProgress=()=>({level,mode,xp,need});window.__testMeta=()=>({hasCosmetics:!!metaData.cosmetics&&Array.isArray(metaData.cosmetics.owned),hasSettings:!!metaData.settings,completedRuns:metaData.completedRuns||0});window.__testEnd=()=>end();function activateDash(){if(mode")
 if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -115,10 +115,26 @@ try {
   await bossPage.locator('#boss-hud').waitFor({ state: 'visible', timeout: 12000 });
   check((await bossPage.locator('#boss-name').innerText()).includes('RIFT GUARDIAN · PHASE 1'), 'wave-five HUD identifies the Guardian and its opening phase');
   check(await bossPage.locator('#boss-health').evaluate(el => parseFloat(el.style.width) >= 0), 'boss health bar is rendered');
-  const phaseTwo = await bossPage.evaluate(() => window.__testBossPhase(.5));
-  check(phaseTwo === 2 && (await bossPage.locator('#boss-name').innerText()).includes('PHASE 2'), 'boss HUD updates when the encounter enters phase two');
-  const phaseThree = await bossPage.evaluate(() => window.__testBossPhase(.2));
-  check(phaseThree === 3 && (await bossPage.locator('#boss-name').innerText()).includes('PHASE 3'), 'boss HUD updates when the encounter enters its final phase');
+  const phaseOneShots = await bossPage.evaluate(() => window.__testBossAttack());
+  check(phaseOneShots === 1, 'Guardian phase one emits its single aimed projectile', String(phaseOneShots));
+  const phaseTwo = await bossPage.evaluate(() => window.__testCombatDamageBoss(.64));
+  check(phaseTwo.phase === 2 && phaseTwo.ratio <= .66 && phaseTwo.ratio > .33, 'real projectile collisions push Guardian into phase two', JSON.stringify(phaseTwo));
+  check((await bossPage.locator('#boss-name').innerText()).includes('PHASE 2'), 'boss HUD reflects combat-earned phase two');
+  const phaseTwoShots = await bossPage.evaluate(() => window.__testBossAttack());
+  check(phaseTwoShots === 3, 'Guardian phase two emits a three-shot fan', String(phaseTwoShots));
+  const phaseThree = await bossPage.evaluate(() => window.__testCombatDamageBoss(.32));
+  check(phaseThree.phase === 3 && phaseThree.ratio <= .33 && phaseThree.ratio > 0, 'real projectile collisions push Guardian into final phase', JSON.stringify(phaseThree));
+  check((await bossPage.locator('#boss-name').innerText()).includes('PHASE 3'), 'boss HUD reflects combat-earned final phase');
+  const phaseThreeShots = await bossPage.evaluate(() => window.__testBossAttack());
+  check(phaseThreeShots === 5, 'Guardian final phase emits a five-shot fan', String(phaseThreeShots));
+  const warden = await bossPage.evaluate(() => window.__testSpawnBossAtWave(10));
+  check(warden?.kind === 'warden' && warden.name === 'PRISM WARDEN' && warden.phase === 1, 'wave ten spawns the Prism Warden');
+  const wardenShots = await bossPage.evaluate(() => window.__testBossAttack());
+  check(wardenShots >= 5, 'Prism Warden uses its distinct multi-projectile attack', String(wardenShots));
+  const colossus = await bossPage.evaluate(() => window.__testSpawnBossAtWave(15));
+  check(colossus?.kind === 'colossus' && colossus.name === 'VOID COLOSSUS' && colossus.phase === 1, 'wave fifteen spawns the Void Colossus');
+  const colossusShots = await bossPage.evaluate(() => window.__testBossAttack());
+  check(colossusShots >= 10, 'Void Colossus uses its distinct radial attack pattern', String(colossusShots));
   check(Number(await bossPage.locator('#wave').innerText()) >= 5, 'accelerated stress run reaches the first boss wave');
   const fps = await bossPage.evaluate(async () => {
     const stamps=[]; let start=0;
@@ -221,6 +237,23 @@ try {
     viewport: document.documentElement.clientWidth
   }));
   check(mobileOverflow.width <= mobileOverflow.viewport + 1, 'mobile layout has no horizontal page overflow', JSON.stringify(mobileOverflow));
+  // Extreme viewport and live-resize stress: portrait, narrow phone, then landscape.
+  const resizeStress = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const resizeErrors = [];
+  resizeStress.on('pageerror', e => resizeErrors.push(e.message));
+  resizeStress.on('console', m => { if (m.type() === 'error') resizeErrors.push(m.text()); });
+  await resizeStress.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await resizeStress.locator('#start').click();
+  await resizeStress.locator('#tutorial-continue').click();
+  for (const viewport of [{width:320,height:568},{width:360,height:640},{width:844,height:390},{width:1280,height:720},{width:390,height:844}]) {
+    await resizeStress.setViewportSize(viewport);
+    await resizeStress.waitForTimeout(120);
+    const dimensions = await resizeStress.evaluate(() => ({cw:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth,ch:document.documentElement.clientHeight,sh:document.documentElement.scrollHeight,canvas:!!document.querySelector('#game')}));
+    check(dimensions.canvas && dimensions.sw <= dimensions.cw+1, 'live resize has no horizontal overflow at '+viewport.width+'x'+viewport.height, JSON.stringify(dimensions));
+  }
+  check(resizeErrors.length===0, 'extreme viewport changes produce no browser errors', resizeErrors.join('; '));
+  await resizeStress.close();
+
   await mobile.close();
 
   // Storage failures must not break startup, gameplay, or end-of-run handling.
