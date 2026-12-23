@@ -164,7 +164,7 @@ for (const feature of ['achievementCatalog','FIRST FLIGHT','CENTURY CLUB','BOSS 
 assert.ok(html.includes('LOCAL TOP RUNS · THIS DEVICE'), 'local leaderboard is clearly labeled');
 for (const id of ['progress','progress-open','progress-close','achievement-list','record-list','progress-balance']) assert.ok(html.includes('id="'+id+'"'), 'pilot records UI element: '+id);
 
-for (const feature of ['function playTone(freq=440','function haptic(pattern=18)','function renderSettings()','function toggleSetting(key)','AudioContext||window.webkitAudioContext','navigator.vibrate','playTone(upgrades.spread>=2?310','playTone(760,.08','haptic([35,45,70])','metaData.settings.reducedShake?']) {
+for (const feature of ['function playTone(freq=440','function haptic(pattern=18)','function renderSettings()','function toggleSetting(key)','AudioContext||window.webkitAudioContext','navigator.vibrate','s.playTone(s.upgrades.spread>=2?310','s.playTone(760,.08','s.haptic([35,45,70])','metaData.settings.reducedShake?']) {
  assert.ok(combinedSource.includes(feature), 'settings and feedback feature: '+feature);
 }
 for (const id of ['settings','settings-open','settings-close','setting-sound','setting-haptics','setting-shake']) assert.ok(html.includes('id="'+id+'"'), 'settings UI element: '+id);
@@ -325,10 +325,10 @@ assert.ok(combinedSource.includes("ctx.globalAlpha=e.phaseAlpha||1"), "combat re
 assert.ok(combinedSource.includes("savedBySecondWind?2:.7+upgrades.phase*.18"), "combat quality fix: savedBySecondWind?2:.7+upgrades.phase*.18");
 assert.ok(combinedSource.includes("playerSlow=Math.max(0,playerSlow-dt)"), "combat quality fix: playerSlow=Math.max(0,playerSlow-dt)");
 assert.ok(combinedSource.includes("if(upgrades.pulse>0&&mode==='playing'){pulseClock-=dt"), "combat quality fix: pulse runs only during active play");
-assert.ok(combinedSource.includes("ricochets:upgrades.ricochet"), "combat quality fix: ricochets:upgrades.ricochet");
-assert.ok(combinedSource.includes("shotCount%5===0"), "combat quality fix: shotCount%5===0");
+assert.ok(combinedSource.includes("ricochets:s.upgrades.ricochet"), "combat quality fix: ricochets:upgrades.ricochet");
+assert.ok(combinedSource.includes("s.shotCount%5===0"), "combat quality fix: shotCount%5===0");
 assert.ok(combinedSource.includes("Math.min(34,18+Math.floor(wave*1.2))"), "combat quality fix: Math.min(34,18+Math.floor(wave*1.2))");
-assert.ok(combinedSource.includes("hostileBullets.length<72"), "combat quality fix: hostileBullets.length<72");
+assert.ok(combinedSource.includes("s.hostileBullets.length<72"), "combat quality fix: hostileBullets.length<72");
 assert.ok(html.includes('max-height:calc(100dvh - 28px)'), 'menus remain scrollable on short mobile screens');
 assert.ok(combinedSource.includes('flameLen=(dashTimer>0?34:18)+Math.sin(time*32)*4'), 'ship thruster responds to movement and dash');
 assert.ok(combinedSource.includes('(34+wave*3.8)*sigilScale'), 'boss health growth is softened at later waves');
@@ -515,7 +515,7 @@ const qualityChecks=[
  "b.lastTarget=e;let directDamage=",
  "player.vx*=slow;player.vy*=slow",
  "window.addEventListener('blur', () => {",
- "if(!target)return;shotCount++;playTone(",
+ "if(!target)return;s.shotCount++;s.playTone(",
  "particles.length<220",
  "e.hp>0&&dist(e,player)<e.r+player.r+12",
  "e.hp>0&&dist(e,player)<180",
