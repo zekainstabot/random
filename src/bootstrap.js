@@ -1,4 +1,5 @@
 ({upgradePool,evolutionPool}=createUpgradeCatalog({getUpgrades:()=>upgrades,getHp:()=>hp,setHp:v=>hp=v}));
+({upgradeAvailable,showUpgrades}=createUpgradeSystem({get hp(){return hp},set hp(v){hp=v},get upgrades(){return upgrades},get upgradePool(){return upgradePool},get evolutionPool(){return evolutionPool},get ui(){return ui},$: $,get mode(){return mode},set mode(v){mode=v},toast,get xp(){return xp},get need(){return need},gain,updateHud,get score(){return score},set score(v){score=v},get last(){return last},set last(v){last=v},performanceNow:()=>performance.now(),requestFrame:fn=>requestAnimationFrame(fn),loop}));
 const combatState={
  get player(){return player},get foes(){return foes},get shotCount(){return shotCount},set shotCount(v){shotCount=v},
  get upgrades(){return upgrades},get bullets(){return bullets},get particles(){return particles},get impactRings(){return impactRings},
