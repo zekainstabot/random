@@ -14,10 +14,11 @@ const combatSource = readFileSync(new URL('../src/combat.mjs', import.meta.url),
 const upgradeCatalogSource = readFileSync(new URL('../src/upgrade-catalog.mjs', import.meta.url), 'utf8');
 const upgradeSystemSource = readFileSync(new URL('../src/upgrade-system.mjs', import.meta.url), 'utf8');
 const playerActionsSource = readFileSync(new URL('../src/player-actions.mjs', import.meta.url), 'utf8');
-const combinedSourceRaw = [source,catalogsSource,inputSource,renderSource,bossesSource,combatSource,upgradeCatalogSource,upgradeSystemSource,playerActionsSource].join('\n');
+const progressionSource = readFileSync(new URL('../src/progression.mjs', import.meta.url), 'utf8');
+const combinedSourceRaw = [source,catalogsSource,inputSource,renderSource,bossesSource,combatSource,upgradeCatalogSource,upgradeSystemSource,playerActionsSource,progressionSource].join('\n');
 // Keep legacy invariants stable across explicit state-adapter modules.
 const combinedSource = combinedSourceRaw + '\n' + combinedSourceRaw.replace(/\bs\./g, '').replace(/getUpgrades\(\)\./g, 'upgrades.');
-const modulePaths = ['src/core.js','src/progression.js','src/runtime.js','src/world.js','src/bootstrap.js'];
+const modulePaths = ['src/core.js','src/runtime.js','src/world.js','src/bootstrap.js'];
 const modularSource = modulePaths.map(path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')).join('\n');
 assert.equal(modularSource, source, 'generated runtime bundle exactly matches the ordered source modules');
 assert.ok(!html.includes('storage.js'), 'legacy global storage script is not loaded');
@@ -31,6 +32,7 @@ const combatModule = await import('../src/combat.mjs');
 const upgradeCatalogModule = await import('../src/upgrade-catalog.mjs');
 const upgradeSystemModule = await import('../src/upgrade-system.mjs');
 const playerActionsModule = await import('../src/player-actions.mjs');
+const progressionModule = await import('../src/progression.mjs');
 assert.equal(typeof inputModule.bindInput, 'function', 'input module exports its event binder');
 assert.equal(typeof renderModule.createRenderer, 'function', 'renderer module exports its renderer factory');
 assert.equal(typeof bossModule.createBossSystem, 'function', 'boss module exports its system factory');
@@ -38,6 +40,7 @@ assert.equal(typeof combatModule.createCombatSystem, 'function', 'combat module 
 assert.equal(typeof upgradeCatalogModule.createUpgradeCatalog, 'function', 'upgrade catalog exports its factory');
 assert.equal(typeof upgradeSystemModule.createUpgradeSystem, 'function', 'upgrade system exports its stateful factory');
 assert.equal(typeof playerActionsModule.createPlayerActions, 'function', 'player actions export their stateful factory');
+assert.equal(typeof progressionModule.createProgressionSystem, 'function', 'progression exports its stateful factory');
 const upgradeApi={hp:100,upgrades:{secondWind:0,overclock:0,rate:1,damage:1,speed:1,magnet:1,drones:0,shields:0,spread:0,explosive:0,chain:0,pierce:0},upgradePool:[],evolutionPool:[]};
 const upgradeSystem=upgradeSystemModule.createUpgradeSystem(upgradeApi);
 assert.equal(upgradeSystem.upgradeAvailable({id:'health'}),false,'repair upgrade stays unavailable at high hull');
