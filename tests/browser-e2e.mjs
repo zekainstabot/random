@@ -9,7 +9,7 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
   .replace('24-(time%24)', '3-(time%3)')
-  .replace('})();\n</script>', "window.__testDash=()=>({vx:dashVX,vy:dashVY});window.__testPlayer=()=>({x:player?.x??0,y:player?.y??0,w:W,h:H});window.__testCombatDamageBoss=ratio=>{const boss=foes.find(e=>e.type==='boss');let hits=0;while(boss&&foes.includes(boss)&&boss.hp/boss.max>ratio&&hits<2000){bullets.push({x:boss.x,y:boss.y,vx:0,vy:0,r:4,life:1,pierce:0,damageScale:1,explosive:0,evolvedNovaFan:false,ricochets:0,lastTarget:null});update(.001);hits++}if(boss&&foes.includes(boss)){update(.001);updateHud()}return {phase:boss?.phase||0,ratio:boss?boss.hp/boss.max:0,hits,alive:!!boss&&foes.includes(boss)}};window.__testBossAttack=()=>{const boss=foes.find(e=>e.type==='boss');if(!boss)return 0;const before=hostileBullets.length;bossVolley(boss);return hostileBullets.length-before};window.__testSpawnBossAtWave=n=>{foes=foes.filter(e=>e.type!=='boss');wave=n;spawnBoss();updateHud();const boss=foes.find(e=>e.type==='boss');return boss?{kind:boss.bossKind,name:boss.name,phase:boss.phase,hp:boss.hp,max:boss.max}:null};window.__testQueueLevels=n=>{gain(n);return {level,mode,xp,need}};window.__testProgress=()=>({level,mode,xp,need});window.__testRuntimeMetrics=()=>({foes:foes.length,bullets:bullets.length,hostileBullets:hostileBullets.length,particles:particles.length,rings:impactRings.length,maxFoes:Math.min(34,18+Math.floor(wave*1.2)),finite:[...foes,...bullets,...hostileBullets,...particles,...orbs].every(o=>Number.isFinite(o.x)&&Number.isFinite(o.y))});window.__testMeta=()=>({hasCosmetics:!!metaData.cosmetics&&Array.isArray(metaData.cosmetics.owned),hasSettings:!!metaData.settings,completedRuns:metaData.completedRuns||0});window.__testEnd=()=>end();})();\n</script>")
+  .replace('})();\n</script>', "window.__testDash=()=>({vx:dashVX,vy:dashVY});window.__testPlayer=()=>({x:player?.x??0,y:player?.y??0,w:W,h:H});window.__testCombatDamageBoss=ratio=>{const boss=foes.find(e=>e.type==='boss');let hits=0;while(boss&&foes.includes(boss)&&boss.hp/boss.max>ratio&&hits<2000){bullets.push({x:boss.x,y:boss.y,vx:0,vy:0,r:4,life:1,pierce:0,damageScale:1,explosive:0,evolvedNovaFan:false,ricochets:0,lastTarget:null});update(.001);hits++}if(boss&&foes.includes(boss)){update(.001);updateHud()}return {phase:boss?.phase||0,ratio:boss?boss.hp/boss.max:0,hits,alive:!!boss&&foes.includes(boss)}};window.__testBossAttack=()=>{const boss=foes.find(e=>e.type==='boss');if(!boss)return 0;const before=hostileBullets.length;bossVolley(boss);return hostileBullets.length-before};window.__testSpawnBossAtWave=n=>{foes=foes.filter(e=>e.type!=='boss');wave=n;spawnBoss();updateHud();const boss=foes.find(e=>e.type==='boss');return boss?{kind:boss.bossKind,name:boss.name,phase:boss.phase,hp:boss.hp,max:boss.max}:null};window.__testQueueLevels=n=>{gain(n);return {level,mode,xp,need}};window.__testProgress=()=>({level,mode,xp,need});window.__testRuntimeMetrics=()=>({foes:foes.length,bullets:bullets.length,hostileBullets:hostileBullets.length,particles:particles.length,rings:impactRings.length,maxFoes:Math.min(34,18+Math.floor(wave*1.2)),finite:[...foes,...bullets,...hostileBullets,...particles,...orbs].every(o=>Number.isFinite(o.x)&&Number.isFinite(o.y))});window.__testMeta=()=>({hasCosmetics:!!metaData.cosmetics&&Array.isArray(metaData.cosmetics.owned),hasSettings:!!metaData.settings,completedRuns:metaData.completedRuns||0});window.__testEnd=()=>end();window.__testUpgradeIds=()=>upgradePool.map(u=>u.id);window.__testUpgradeAvailable=id=>{const u=upgradePool.find(x=>x.id===id);return !!u&&upgradeAvailable(u)};window.__testApplyUpgrade=id=>{const u=upgradePool.find(x=>x.id===id);if(!u||!upgradeAvailable(u))return false;u.apply();return true};window.__testEvolutionEligible=id=>{const u=evolutionPool.find(x=>x.id===id);return !!u&&u.eligible()};window.__testApplyEvolution=id=>{const u=evolutionPool.find(x=>x.id===id);if(!u||!u.eligible())return false;u.apply();return true};window.__testUpgradeState=()=>({drones:upgrades.drones,shields:upgrades.shields,explosive:upgrades.explosive,bombardDrones:upgrades.evolved.bombardDrones,hp,mode,bulletCount:bullets.length});window.__testSetUpgradeState=(patch)=>{for(const [k,v] of Object.entries(patch)){if(k==='bombardDrones')upgrades.evolved.bombardDrones=!!v;else if(Object.prototype.hasOwnProperty.call(upgrades,k))upgrades[k]=v}return window.__testUpgradeState()};window.__testShieldHit=()=>{mode='playing';hp=100;invuln=0;damagePlayer(20);return {hp,shields:upgrades.shields}};window.__testDroneProjectile=bombard=>{mode='playing';foes=[{type:'grunt',x:player.x+180,y:player.y,r:12,hp:100,max:100,speed:0,phase:0,impactCooldown:0,contactLock:0,warningClock:0,slowTimer:0,burnTimer:0,venomTimer:0}];bullets=[];hostileBullets=[];spawnClock=100;fireClock=100;hazardClock=100;droneClock=0;upgrades.drones=1;upgrades.explosive=2;upgrades.evolved.bombardDrones=!!bombard;update(.001);return bullets.map(b=>({explosive:b.explosive,damageScale:b.damageScale,life:b.life}))};})();\n</script>")
 if (testHtml === html.toString() || !testHtml.includes('window.__testDash=') || !testHtml.includes('window.__testCombatDamageBoss=')) throw new Error('Test fixture hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -151,6 +151,37 @@ try {
   check(fps.averageFps >= 20, 'boss-combat rendering maintains at least 20 average FPS', JSON.stringify(fps));
   check(fps.p95FrameMs < 80, 'boss-combat frame-time p95 stays below 80ms', JSON.stringify(fps));
   await bossPage.close();
+
+  // Regression: ORBITAL DRONE and AEGIS SHIELD must be selectable and functional.
+  const upgradePage = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  const upgradeErrors = [];
+  upgradePage.on('pageerror', e => upgradeErrors.push(e.message));
+  upgradePage.on('console', m => { if (m.type() === 'error') upgradeErrors.push(m.text()); });
+  await upgradePage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await upgradePage.locator('#start').click();
+  await upgradePage.locator('#tutorial-continue').click();
+  check((await upgradePage.evaluate(() => window.__testUpgradeIds())).includes('drones'), 'ORBITAL DRONE is registered under the plural drones ID');
+  check((await upgradePage.evaluate(() => window.__testUpgradeIds())).includes('shields'), 'AEGIS SHIELD is registered under the plural shields ID');
+  check(await upgradePage.evaluate(() => window.__testUpgradeAvailable('drones')), 'ORBITAL DRONE is available at level zero');
+  check(await upgradePage.evaluate(() => window.__testUpgradeAvailable('shields')), 'AEGIS SHIELD is available at level zero');
+  check(await upgradePage.evaluate(() => window.__testApplyUpgrade('drones')), 'ORBITAL DRONE upgrade applies through its real upgrade handler');
+  check((await upgradePage.evaluate(() => window.__testUpgradeState())).drones === 1, 'ORBITAL DRONE increments the active drone count');
+  await upgradePage.evaluate(() => window.__testSetUpgradeState({shields:0}));
+  check(await upgradePage.evaluate(() => window.__testApplyUpgrade('shields')), 'AEGIS SHIELD upgrade applies through its real upgrade handler');
+  const shieldHit = await upgradePage.evaluate(() => window.__testShieldHit());
+  check(shieldHit.shields === 0 && shieldHit.hp === 100, 'AEGIS SHIELD consumes one charge and absorbs a hit without hull damage', JSON.stringify(shieldHit));
+  await upgradePage.evaluate(() => window.__testSetUpgradeState({drones:0,explosive:0,bombardDrones:false}));
+  check(!await upgradePage.evaluate(() => window.__testEvolutionEligible('bombardDrones')), 'BOMBARD DRONES stays locked without three drones and three explosive levels');
+  await upgradePage.evaluate(() => window.__testSetUpgradeState({drones:3,explosive:3}));
+  check(await upgradePage.evaluate(() => window.__testEvolutionEligible('bombardDrones')), 'BOMBARD DRONES unlocks when both three-level prerequisites are met');
+  check(await upgradePage.evaluate(() => window.__testApplyEvolution('bombardDrones')), 'BOMBARD DRONES evolution applies through its real evolution handler');
+  check((await upgradePage.evaluate(() => window.__testUpgradeState())).bombardDrones, 'BOMBARD DRONES evolution flag becomes active');
+  const normalDroneShot = await upgradePage.evaluate(() => window.__testDroneProjectile(false));
+  const bombardDroneShot = await upgradePage.evaluate(() => window.__testDroneProjectile(true));
+  check(normalDroneShot.length === 1 && normalDroneShot[0].explosive === 0, 'standard orbital drone fires its normal projectile', JSON.stringify(normalDroneShot));
+  check(bombardDroneShot.length === 1 && bombardDroneShot[0].explosive >= 1, 'BOMBARD DRONES changes the real drone projectile to explosive', JSON.stringify(bombardDroneShot));
+  check(upgradeErrors.length === 0, 'upgrade regression flow produces no browser errors', upgradeErrors.join('; '));
+  await upgradePage.close();
 
   // Verify overflow XP is not stranded behind a single upgrade screen.
   const progressionPage = await browser.newPage({ viewport: { width: 900, height: 700 } });
