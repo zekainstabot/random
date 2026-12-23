@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 
 const html = await readFile(new URL('../index.html', import.meta.url));
 const gameSource = await readFile(new URL('../game.js', import.meta.url), 'utf8');
-const inlineHtml = html.toString().replace('<script src="./game.js"></script>', '<script>\n' + gameSource + '\\n</script>');
+const inlineHtml = html.toString().replace('<script src="./game.js"></script>', '<script>\n' + gameSource + '\n</script>');
 if (inlineHtml === html.toString()) throw new Error('External game script could not be embedded in the E2E fixture');
 // Accelerate only the wave clock in this isolated test fixture so the real boss
 // spawn/combat code can be exercised without a two-minute CI wait.
