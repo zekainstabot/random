@@ -4,6 +4,8 @@ import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const modules = ['src/core.js', 'src/progression.js', 'src/runtime.js', 'src/bosses.js', 'src/combat.js', 'src/upgrades.js', 'src/world.js', 'src/render.js', 'src/input.js'];
+const coreSource = await readFile(resolve(root, 'src/core.js'), 'utf8');
+if (!coreSource.includes("const metaStore=await import('https://raw.githubusercontent.com/zekainstabot/random/main/storage.mjs');")) throw new Error('Core entry must import the native storage module.');
 const bundle = (await Promise.all(modules.map(path => readFile(resolve(root, path), 'utf8')))).join('\n');
 const outputPath = resolve(root, 'game.js');
 if (process.argv.includes('--check')) {
