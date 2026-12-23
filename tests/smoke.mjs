@@ -201,7 +201,7 @@ for (const feature of [
  "if(dashTimer>0){player.vx=dashVX;player.vy=dashVY}",
  "if (e.key === 'Shift') activateDash();",
  "killStreak=0;streakClock=0;$('streak-hud').classList.add('hidden')",
- "metaData.credits+=20;const bossRelics=",
+ "s.metaData.credits+=20;const bossRelics=",
  "wave%5===0",
  "if(hp<40&&upgradeAvailable(upgradePool.find(u=>u.id==='health'))&&!choices.some(u=>u.id==='health'))",
  'hostileBullets.length<72',
@@ -219,8 +219,8 @@ assert.ok(combinedSource.includes("o.kind==='shield'"), "gameplay addition: o.ki
 assert.ok(combinedSource.includes("streakRewardMark"), "gameplay addition: streakRewardMark");
 assert.ok(combinedSource.includes("waveGrace=.7"), "gameplay addition: waveGrace=.7");
 assert.ok(combinedSource.includes("const elite=wave>=4"), "gameplay addition: const elite=wave>=4");
-assert.ok(combinedSource.includes("e.elite){metaData.credits+=3"), "gameplay addition: e.elite){metaData.credits+=3");
-assert.ok(combinedSource.includes("dashCooldown=Math.max(0,dashCooldown-.22)"), "gameplay addition: dashCooldown=Math.max(0,dashCooldown-.22)");
+assert.ok(combinedSource.includes("e.elite){s.metaData.credits+=3"), "gameplay addition: e.elite){metaData.credits+=3");
+assert.ok(combinedSource.includes("s.dashCooldown=Math.max(0,s.dashCooldown-.22)"), "gameplay addition: dashCooldown=Math.max(0,dashCooldown-.22)");
 assert.ok(combinedSource.includes("BOSS REWARD · SHIELD + DASH READY"), "gameplay addition: BOSS REWARD · SHIELD + DASH READY");
 assert.ok(combinedSource.includes("armor:0,crit:0,scavenger:0,regen:0,xpBoost:0,overclock:0,thorns:0,capacitor:0,fortune:0,secondWind:0"), "50-step content: armor:0,crit:0,scavenger:0,regen:0,xpBoost:0,overclock:0,thorns:0,capacitor:0,fortune:0,secondWind:0");
 assert.ok(combinedSource.includes("TITANIUM WEAVE"), "50-step content: TITANIUM WEAVE");
@@ -589,7 +589,7 @@ for(let i=0;i<hardeningAnchors.length;i++)assert.ok(combinedSource.includes(hard
 // Combat feel and fair difficulty regression checks.
 assert.ok(combinedSource.includes("overdriveClock=0,dashStrikeCount=0"), "combat/difficulty regression: combo overdrive and dash strike state are initialized");
 assert.ok(combinedSource.includes("dashStrikeCount=0;let dx="), "combat/difficulty regression: each dash resets its phase-strike feedback");
-assert.ok(combinedSource.includes("killStreak%5===0){overdriveClock=2.4"), "combat/difficulty regression: five-kill combo triggers timed overdrive");
+assert.ok(combinedSource.includes("s.killStreak%5===0){s.overdriveClock=2.4"), "combat/difficulty regression: five-kill combo triggers timed overdrive");
 assert.ok(combinedSource.includes("overdriveClock=Math.max(0,overdriveClock-dt)"), "combat/difficulty regression: overdrive duration decays with game time");
 assert.ok(combinedSource.includes("e.dashHitLock=.65"), "combat/difficulty regression: dash strike cannot repeatedly hit the same enemy");
 assert.ok(combinedSource.includes("const strike=Math.max(2,upgrades.damage*.72)"), "combat/difficulty regression: phase strike damage scales with weapon power");
