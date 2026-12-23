@@ -7,8 +7,8 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const gameSource = await readFile(new URL('../game.js', import.meta.url), 'utf8');
 const storageSource = await readFile(new URL('../storage.js', import.meta.url), 'utf8');
 const inlineHtml = html.toString()
-  .replace('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/storage.js"></script>', '<script>\\n' + storageSource + '\\n</script>')
-  .replace('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/game.js"></script>', '<script>\\n' + gameSource + '</script>');
+  .replace('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/storage.js"></script>', '<script>\n' + storageSource + '\n</script>')
+  .replace('<script src="https://raw.githubusercontent.com/zekainstabot/random/main/game.js"></script>', '<script>\n' + gameSource + '</script>');
 if (inlineHtml === html.toString()) throw new Error('External game script could not be embedded in the E2E fixture');
 // Accelerate only the wave clock in this isolated test fixture so the real boss
 // spawn/combat code can be exercised without a two-minute CI wait.
