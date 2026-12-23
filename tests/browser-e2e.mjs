@@ -9,7 +9,7 @@ const html = await readFile(new URL('../index.html', import.meta.url));
 const testHtml = html.toString()
   .replace('const waveNow=1+Math.floor(time/24)', 'const waveNow=1+Math.floor(time/3)')
   .replace('24-(time%24)', '3-(time%3)')
-  .replace("function activateDash(){if(mode", "window.__testMeta=()=>({hasCosmetics:!!metaData.cosmetics&&Array.isArray(metaData.cosmetics.owned),hasSettings:!!metaData.settings,completedRuns:metaData.completedRuns||0});window.__testEnd=()=>end();function activateDash(){if(mode")
+  .replace("function activateDash(){if(mode", "window.__testDash=()=>({vx:dashVX,vy:dashVY});window.__testPlayer=()=>({x:player?.x??0,y:player?.y??0,w:W,h:H});window.__testBossPhase=ratio=>{const boss=foes.find(e=>e.type==='boss');if(!boss)return 0;boss.hp=boss.max*ratio;bossPhaseUpdate(boss,0);updateHud();return boss.phase};window.__testQueueLevels=n=>{gain(n);return {level,mode,xp,need}};window.__testProgress=()=>({level,mode,xp,need});window.__testMeta=()=>({hasCosmetics:!!metaData.cosmetics&&Array.isArray(metaData.cosmetics.owned),hasSettings:!!metaData.settings,completedRuns:metaData.completedRuns||0});window.__testEnd=()=>end();function activateDash(){if(mode")
 if (testHtml === html.toString()) throw new Error('Test acceleration hooks were not applied');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
