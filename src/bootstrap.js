@@ -1,5 +1,5 @@
 ({upgradePool,evolutionPool}=createUpgradeCatalog({getUpgrades:()=>upgrades,getHp:()=>hp,setHp:v=>hp=v}));
-({upgradeAvailable,showUpgrades}=createUpgradeSystem({get hp(){return hp},set hp(v){hp=v},get upgrades(){return upgrades},get upgradePool(){return upgradePool},get evolutionPool(){return evolutionPool},get ui(){return ui},$: $,get mode(){return mode},set mode(v){mode=v},toast,get xp(){return xp},get need(){return need},gain,updateHud,get score(){return score},set score(v){score=v},get last(){return last},set last(v){last=v},performanceNow:()=>performance.now(),requestFrame:fn=>requestAnimationFrame(fn),loop}));
+({upgradeAvailable,showUpgrades}=createUpgradeSystem({get hp(){return hp},set hp(v){hp=v},get upgrades(){return upgrades},get upgradePool(){return upgradePool},get evolutionPool(){return evolutionPool},get ui(){return ui},$: $,get mode(){return mode},set mode(v){mode=v},toast,get xp(){return xp},get need(){return need},gain:(...args)=>gain(...args),updateHud,get score(){return score},set score(v){score=v},get last(){return last},set last(v){last=v},performanceNow:()=>performance.now(),requestFrame:fn=>requestAnimationFrame(fn),loop}));
 const combatState={
  get player(){return player},get foes(){return foes},get shotCount(){return shotCount},set shotCount(v){shotCount=v},
  get upgrades(){return upgrades},get bullets(){return bullets},get particles(){return particles},get impactRings(){return impactRings},
@@ -9,7 +9,7 @@ const combatState={
  get overdriveClock(){return overdriveClock},set overdriveClock(v){overdriveClock=v},get streakRewardMark(){return streakRewardMark},set streakRewardMark(v){streakRewardMark=v},
  get orbs(){return orbs},get xp(){return xp},set xp(v){xp=v},get need(){return need},set need(v){need=v},
  get level(){return level},set level(v){level=v},get mode(){return mode},set mode(v){mode=v},
- dist,playTone,rand,updateLifetime,missionEvent,saveMeta,toast,$,riftPickup,showUpgrades
+ dist,playTone,rand,updateLifetime,missionEvent,saveMeta,toast,$,riftPickup,showUpgrades:(...args)=>showUpgrades(...args)
 };
 ({fire,burst,combatHitEffect,combatDestroyEffect,collect,gain}=createCombatSystem(combatState));
 const bossState={
