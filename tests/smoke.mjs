@@ -175,15 +175,15 @@ for (const id of ['streak-hud','streak-label','streak-count','pause-summary','pa
 }
 for (const feature of [
  'killStreak=0,streakClock=0',
- "killStreak++;streakClock=3.5",
- "killStreak>=3",
- "killStreak%5===0",
+ "s.killStreak++;s.streakClock=3.5",
+ "s.killStreak>=3",
+ "s.killStreak%5===0",
  "if(streakClock<=0){killStreak=0",
  "document.querySelector('.hud').classList.toggle('critical',hp<=25)",
  "wave%5===0){const bonus=wave*100;score+=bonus;hp=Math.min(100,hp+8)",
  "toast('RIFT MILESTONE · +'+bonus+' SCORE · +8% HULL')"
 ]) assert.ok(combinedSource.includes(feature), 'six-step improvement: '+feature);
-assert.ok(combinedSource.includes("killStreak>=10?'RIFT RAMPAGE':'KILL STREAK'"), 'streak HUD escalates its label at ten kills');
+assert.ok(combinedSource.includes("s.killStreak>=10?'RIFT RAMPAGE':'KILL STREAK'"), 'streak HUD escalates its label at ten kills');
 
 
 
