@@ -1,0 +1,12 @@
+bindInput({
+  canvas,
+  getMode:()=>mode,
+  setMode:value=>{mode=value},
+  getPointer:()=>pointer,
+  setPointer:value=>{pointer=value},
+  setKey:(key,value)=>{keys[key]=value},
+  clearKeys:()=>{keys={}},
+  activateDash,pause,resume,renderShop,$,toggleSetting,renderSettings,
+  openProgress,renderDaily,claimDaily,launchAfterTutorial,start,ui,fmt,best,draw
+});
+})();
