@@ -6,6 +6,8 @@ const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('https
 const {bindInput}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/input.mjs');
 const {createRenderer}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/render.mjs');
 const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/bosses.mjs');
+const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');
+let fire,burst,combatHitEffect,combatDestroyEffect,collect,gain;
 let bossPhaseUpdate,bossVolley,bossDefeat;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
