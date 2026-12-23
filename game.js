@@ -10,6 +10,8 @@ const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabo
 const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');
 const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');
 const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');
+const {createProgressionSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs');
+let missionEvent,updateLifetime,selectMissions,renderMissions,openProgress,renderDaily,claimDaily,recordRun,renderShop;
 let activateDash,damagePlayer;
 let upgradeAvailable,showUpgrades;
 let upgradePool,evolutionPool;
@@ -19,7 +21,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const ui={menu:$('menu'),upgrade:$('upgrade'),pause:$('pause-screen'),over:$('over'),score:$('score'),wave:$('wave'),hp:$('hp'),shield:$('shield'),level:$('level'),xp:$('xpbar'),best:$('best'),toast:$('toast')};
 let W=0,H=0,DPR=1,last=0,mode='menu',audioCtx=null,time=0,score=0,wave=1,hp=100,xp=0,level=1,need=8,shake=0,flash=0;
-let impactRings=[],hazards=[];let ambientDust=[];let hazardWarning=null,waveAlert=null,hazardClock=7,hazardIndex=0,pulseClock=12,shotCount=0,playerSlow=0,missionState=[],missionTick=0,tutorialPending=false,killStreak=0,streakClock=0,streakRewardMark=0,waveGrace=0,dashCooldown=0,dashTimer=0,dashVX=0,dashVY=0,dashTrailClock=0,lastMoveX=0,lastMoveY=-1,metaData={version:1,kills:0,bosses:0,shards:0,runs:0,bestWave:1,credits:0,claimed:[],achievementClaims:[],records:[],bestScore:0,settings:{sound:true,haptics:true,reducedShake:false},cosmetics:{owned:["hull-cyan","trail-cyan"],hull:"hull-cyan",trail:"trail-cyan"}};let player,bullets=[],hostileBullets=[],foes=[],orbs=[],particles=[],stars=[],bossCinematics=[],bossIntro=null,keys={},pointer={x:0,y:0,active:false},spawnClock=0,fireClock=0,droneClock=0,invuln=0,overdriveClock=0,dashStrikeCount=0,toastClock=0,bossWaveSpawned=0;
+let impactRings=[],hazards=[];let ambientDust=[];let hazardWarning=null,waveAlert=null,hazardClock=7,hazardIndex=0,pulseClock=12,shotCount=0,playerSlow=0,missionTick=0,tutorialPending=false,killStreak=0,streakClock=0,streakRewardMark=0,waveGrace=0,dashCooldown=0,dashTimer=0,dashVX=0,dashVY=0,dashTrailClock=0,lastMoveX=0,lastMoveY=-1,metaData={version:1,kills:0,bosses:0,shards:0,runs:0,bestWave:1,credits:0,claimed:[],achievementClaims:[],records:[],bestScore:0,settings:{sound:true,haptics:true,reducedShake:false},cosmetics:{owned:["hull-cyan","trail-cyan"],hull:"hull-cyan",trail:"trail-cyan"}};let player,bullets=[],hostileBullets=[],foes=[],orbs=[],particles=[],stars=[],bossCinematics=[],bossIntro=null,keys={},pointer={x:0,y:0,active:false},spawnClock=0,fireClock=0,droneClock=0,invuln=0,overdriveClock=0,dashStrikeCount=0,toastClock=0,bossWaveSpawned=0;
 let upgrades={damage:1,rate:1,speed:1,magnet:1,health:0,pierce:0,drones:0,shields:0,spread:0,explosive:0,chain:0,evolved:{novaFan:false,stormArray:false,bombardDrones:false,thermalReactor:false,plagueBloom:false,railstorm:false,tempestCore:false,aegisNova:false,phantomDrive:false,salvageSingularity:false},armor:0,crit:0,scavenger:0,regen:0,xpBoost:0,overclock:0,thorns:0,capacitor:0,fortune:0,secondWind:0,freeze:0,burn:0,venom:0,ricochet:0,leech:0,pulse:0,echo:0,bounty:0,phase:0};
 const bestKey='neonrift-best-v1',metaKey='neonRiftMetaV1';
 function createDefaultMeta(){return metaStore.createDefaultMeta()}
@@ -44,40 +46,6 @@ function renderSettings(){
 function toggleSetting(key){metaData.settings[key]=!metaData.settings[key];saveMeta();renderSettings();if(key==='sound'&&metaData.settings.sound)playTone(620,.09,'triangle',.04,180)}
 
 loadMeta();if(metaData.claimed.includes('violet-trail')&&!metaData.cosmetics.owned.includes('trail-violet')){metaData.cosmetics.owned.push('trail-violet');saveMeta()}
-
-function missionValue(m){return m.id==='kills'||m.id==='boss'||m.id==='shards'?m.progress:m.id==='survive'?Math.floor(time):wave}
-function renderMissions(){const list=$('mission-list');if(!list)return;list.innerHTML='';let done=0;for(const m of missionState){const value=Math.min(m.goal,missionValue(m));if(m.done)done++;const row=document.createElement('div');row.className='mission-row';row.innerHTML='<strong><span>'+m.name+'</span><span>'+(m.done?'✓':value+'/'+m.goal)+'</span></strong><small>'+m.desc+(m.done?' · +25 RIFT CREDITS':'')+'</small><div class="mission-bar"><i style="width:'+(value/m.goal*100)+'%"></i></div>';list.appendChild(row)}$('mission-count').textContent=done+'/3';$('meta-progress').textContent='LIFETIME KILLS '+metaData.kills+' · BOSSES '+metaData.bosses+' · '+metaData.credits+' RIFT CREDITS'}
-function missionEvent(id,n=1){for(const m of missionState){if(m.id!==id||m.done)continue;m.progress=Math.min(m.goal,m.progress+n);if(m.progress>=m.goal){m.done=true;metaData.credits+=25;score+=250;toast('DIRECTIVE COMPLETE · +25 CREDITS');saveMeta()}}renderMissions()}
-function selectMissions(){const pool=missionPool.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}missionState=pool.slice(0,3).map(m=>({...m,progress:0,done:false}));renderMissions()}
-function updateLifetime(id,n=1){metaData[id]=(metaData[id]||0)+n;if(metaData.kills>=100&&!metaData.claimed.includes('violet-trail')){metaData.claimed.push('violet-trail');metaData.cosmetics.owned.push('trail-violet');metaData.credits+=100;toast('PERMANENT UNLOCK · VIOLET TRAIL')}if(metaData.bosses>=10&&!metaData.claimed.includes('aegis-start')){metaData.claimed.push('aegis-start');metaData.credits+=150;toast('PERMANENT UNLOCK · START SHIELD')}saveMeta();renderMissions()}
-const achievementCatalog=createAchievementCatalog(metaData);
-function achievementDone(a){return a.value()>=a.goal}
-function renderAchievements(){
- const list=$('achievement-list');if(!list)return;
- $('progress-balance').textContent=metaData.credits+' RIFT CREDITS';
- list.innerHTML='';
- for(const a of achievementCatalog){
-  const done=achievementDone(a),claimed=metaData.achievementClaims.includes(a.id),value=Math.min(a.goal,a.value());
-  const card=document.createElement('div');card.className='progress-card'+(done?' done':'');
-  card.innerHTML='<b>'+a.name+'</b><small>'+a.desc+'</small><small>'+(done?'COMPLETED':value.toLocaleString()+'/'+a.goal.toLocaleString())+' · '+a.reward+' CREDITS</small><button '+(!done||claimed?'disabled':'')+'>'+(claimed?'CLAIMED':done?'CLAIM REWARD':'IN PROGRESS')+'</button>';
-  card.querySelector('button').addEventListener('click',()=>{if(!achievementDone(a)||metaData.achievementClaims.includes(a.id))return;metaData.achievementClaims.push(a.id);metaData.credits+=a.reward;saveMeta();renderAchievements();toast(a.name+' · +'+a.reward+' CREDITS')});
-  list.appendChild(card);
- }
- const records=$('record-list');records.innerHTML='';
- if(!metaData.records.length)records.innerHTML='<div class="record-row">No runs recorded yet.</div>';
- metaData.records.forEach((r,i)=>{const row=document.createElement('div');row.className='record-row';row.innerHTML='<span>#'+(i+1)+' · WAVE '+r.wave+'</span><strong>'+fmt(r.score)+'</strong>';records.appendChild(row)});
-}
-function openProgress(){renderAchievements();$('progress').classList.remove('hidden')}
-function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function renderDaily(){const claimed=metaData.dailyClaim===localDayKey();$('daily-status').textContent=claimed?'Today’s supply has already been collected. Come back tomorrow.':'Your daily supply is ready. Claim it once today.';$('daily-collect').disabled=claimed;$('daily-collect').textContent=claimed?'ALREADY COLLECTED':'COLLECT +30 CREDITS'}
-function claimDaily(){if(metaData.dailyClaim===localDayKey()){renderDaily();return}metaData.dailyClaim=localDayKey();metaData.credits+=30;saveMeta();renderDaily();toast('DAILY SUPPLY · +30 CREDITS')}
-function recordRun(){
- metaData.completedRuns=(metaData.completedRuns||0)+1;
- const run={score:Math.floor(score),wave:wave};
- metaData.records=[run,...(Array.isArray(metaData.records)?metaData.records:[])].sort((a,b)=>b.score-a.score).slice(0,5);
- metaData.bestScore=Math.max(Number(metaData.bestScore)||0,score);
-}
-function renderShop(){const list=$('store-items');if(!list)return;$('store-balance').textContent=metaData.credits+' RIFT CREDITS';list.innerHTML='';for(const item of cosmeticCatalog){const owned=metaData.cosmetics.owned.includes(item.id),equipped=metaData.cosmetics[item.type]===item.id;const card=document.createElement('div');card.className='store-item';card.innerHTML='<div class="store-swatch" style="background:'+item.color+';color:'+item.color+'"></div><b>'+item.name+'</b><small>'+item.desc+'</small><button data-cosmetic="'+item.id+'">'+(equipped?'EQUIPPED':owned?'EQUIP':item.cost+' CREDITS')+'</button>';const btn=card.querySelector('button');btn.disabled=equipped;btn.addEventListener('click',()=>{if(owned){metaData.cosmetics[item.type]=item.id;saveMeta();renderShop();return}if(metaData.credits<item.cost){toast('NOT ENOUGH RIFT CREDITS');return}metaData.credits-=item.cost;metaData.cosmetics.owned.push(item.id);metaData.cosmetics[item.type]=item.id;saveMeta();renderShop();toast(item.name+' UNLOCKED')});list.appendChild(card)}}
 function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<600?1.5:2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);if(player){player.x=clamp(player.x,24,W-24);player.y=clamp(player.y,70,H-45)}stars=Array.from({length:Math.floor(W*H/8500)},()=>({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),p:rand(0,6.28)}));ambientDust=Array.from({length:Math.min(54,Math.max(22,Math.floor(W*H/18000)))},()=>({x:Math.random()*W,y:Math.random()*H,r:rand(.7,1.8),v:rand(5,17),a:rand(.18,.58),p:rand(0,6.28)}))}
 addEventListener('resize',resize,{passive:true});resize();
 function best(){return metaStore.best(window,bestKey,metaData)}
@@ -173,6 +141,8 @@ function update(dt){time+=dt;overdriveClock=Math.max(0,overdriveClock-dt);if(wav
 }
 ({upgradePool,evolutionPool}=createUpgradeCatalog({getUpgrades:()=>upgrades,getHp:()=>hp,setHp:v=>hp=v}));
 ({upgradeAvailable,showUpgrades}=createUpgradeSystem({get hp(){return hp},set hp(v){hp=v},get upgrades(){return upgrades},get upgradePool(){return upgradePool},get evolutionPool(){return evolutionPool},get ui(){return ui},$: $,get mode(){return mode},set mode(v){mode=v},toast,get xp(){return xp},get need(){return need},gain:(...args)=>gain(...args),updateHud,get score(){return score},set score(v){score=v},get last(){return last},set last(v){last=v},performanceNow:()=>performance.now(),requestFrame:fn=>requestAnimationFrame(fn),loop}));
+const progressionSystem=createProgressionSystem({get time(){return time},get wave(){return wave},get metaData(){return metaData},get missionPool(){return missionPool},get cosmeticCatalog(){return cosmeticCatalog},createAchievementCatalog,get score(){return score},set score(v){score=v},fmt,saveMeta,toast,$});
+({missionEvent,updateLifetime,selectMissions,renderMissions,openProgress,renderDaily,claimDaily,recordRun,renderShop}=progressionSystem);
 const combatState={
  get player(){return player},get foes(){return foes},get shotCount(){return shotCount},set shotCount(v){shotCount=v},
  get upgrades(){return upgrades},get bullets(){return bullets},get particles(){return particles},get impactRings(){return impactRings},
