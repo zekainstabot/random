@@ -191,6 +191,7 @@ try {
   upgradePage.on('console', m => { if (m.type() === 'error') upgradeErrors.push(m.text()); });
   await upgradePage.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
   await upgradePage.locator('#start').click();
+  if (!(await upgradePage.locator('#tutorial-continue').isVisible())) await upgradePage.locator('#tutorial-open').click();
   await upgradePage.locator('#tutorial-continue').click();
   check((await upgradePage.evaluate(() => window.__testUpgradeIds())).includes('drones'), 'ORBITAL DRONE is registered under the plural drones ID');
   check((await upgradePage.evaluate(() => window.__testUpgradeIds())).includes('shields'), 'AEGIS SHIELD is registered under the plural shields ID');
