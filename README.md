@@ -32,7 +32,7 @@ Then open `http://localhost:8000`. GitHub Pages deployment is not currently enab
 
 ## Development and tests
 
-The game source is organized into `src/` modules: core setup, progression, runtime, bosses, combat, upgrades/evolutions, world simulation, rendering and input. `storage.js` owns persistence. `scripts/build.mjs` assembles these source fragments into the browser-ready `game.js` bundle while keeping their shared runtime scope intact; the deployed page still needs no framework or runtime dependencies. After editing a source module, regenerate the bundle with `node scripts/build.mjs`. CI verifies the bundle is up to date. Run the source smoke test:
+The game source is organized into ordered `src/` feature sections: core setup, progression, runtime, bosses, combat, upgrades/evolutions, world simulation, rendering and input. Persistence is a native ES module in `storage.mjs`, dynamically imported by the runtime instead of being exposed through a global variable. `scripts/build.mjs` assembles the shared-scope gameplay sections into the browser-ready `game.js` bundle; the deployed page still needs no framework or runtime dependencies. After editing a source module, regenerate the bundle with `node scripts/build.mjs`. CI verifies the bundle is up to date. Run the source smoke test:
 
 ```sh
 node tests/smoke.mjs
