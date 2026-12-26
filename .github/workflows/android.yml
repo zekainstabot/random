@@ -1,0 +1,91 @@
+name: Build NEON RIFT APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare Android project
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          mkdir -p android/app/src/main/{java/com/neonrift,assets,res/values}
+          cp game.js android/app/src/main/assets/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('index.html').read_text()
+          s,n=re.subn(r'<script\s+src="[^"]*game\.js"\s*></script>', '<script src="game.js"></script>',s)
+          assert n==1, 'Expected one game script'
+          Path('android/app/src/main/assets/index.html').write_text(s)
+          PY
+          cat > android/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = 'NeonRift'
+          include ':app'
+          EOF
+          cat > android/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF
+          cat > android/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'com.neonrift.game'
+            compileSdk 35
+            defaultConfig { applicationId 'com.neonrift.game'; minSdk 26; targetSdk 35; versionCode 1; versionName '1.0' }
+          }
+          EOF
+          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.VIBRATE"/>
+            <application android:label="NEON RIFT" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+              <activity android:name="com.neonrift.MainActivity" android:exported="true" android:screenOrientation="portrait">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > android/app/src/main/java/com/neonrift/MainActivity.java <<'EOF'
+          package com.neonrift;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          public class MainActivity extends Activity {
+            private WebView web;
+            @Override public void onCreate(Bundle b) {
+              super.onCreate(b);
+              getWindow().getDecorView().setSystemUiVisibility(5894);
+              web = new WebView(this);
+              web.getSettings().setJavaScriptEnabled(true);
+              web.getSettings().setDomStorageEnabled(true);
+              web.getSettings().setAllowFileAccess(false);
+              web.setWebViewClient(new WebViewClient());
+              setContentView(web);
+              web.loadUrl("file:///android_asset/index.html");
+            }
+            @Override protected void onPause() { web.onPause(); super.onPause(); }
+            @Override protected void onResume() { super.onResume(); if(web!=null) web.onResume(); }
+          }
+          EOF
+      - name: Build installable APK
+        run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEON-RIFT-APK
+          path: android/app/build/outputs/apk/debug/*.apk
