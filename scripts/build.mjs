@@ -4,6 +4,17 @@ import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const modules = ['src/core.js', 'src/runtime.js', 'src/world.js', 'src/bootstrap.js'];
+const mirroredModules = ['bosses.mjs', 'combat.mjs', 'input.mjs', 'player-actions.mjs', 'progression.mjs', 'render.mjs', 'upgrade-catalog.mjs', 'upgrade-system.mjs'];
+for (const name of mirroredModules) {
+  const source = await readFile(resolve(root, 'src', name), 'utf8');
+  const target = resolve(root, name);
+  if (process.argv.includes('--check')) {
+    const current = await readFile(target, 'utf8');
+    if (current !== source) throw new Error(name + ' is out of sync with src/' + name + '. Run: node scripts/build.mjs');
+  } else {
+    await writeFile(target, source);
+  }
+}
 const coreSource = await readFile(resolve(root, 'src/core.js'), 'utf8');
 if (!coreSource.includes("const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');")) throw new Error('Core entry must import the native storage module.');
 if (!coreSource.includes("const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');")) throw new Error('Core entry must import the standalone math module.');
