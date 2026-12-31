@@ -22,7 +22,7 @@ const modulePaths = ['src/core.js','src/runtime.js','src/world.js','src/bootstra
 const modularSource = modulePaths.map(path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')).join('\n');
 assert.equal(modularSource, source, 'generated runtime bundle exactly matches the ordered source modules');
 assert.ok(!html.includes('storage.js'), 'legacy global storage script is not loaded');
-assert.ok(html.includes('<script src="https://cdn.jsdelivr.net/gh/zekainstabot/random@main/game.js"></script>'), 'external game runtime is loaded by the page');
+assert.ok(html.includes('<script src="./game.js?v=local-20261231"'), 'external game runtime is loaded by the page');
 new Script(source);
 const store = await import('../storage.mjs');
 const inputModule = await import('../src/input.mjs');
