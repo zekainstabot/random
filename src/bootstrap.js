@@ -37,12 +37,21 @@ const bossState={
 const draw=createRenderer({ctx,rand,clamp,getState:()=>({shake,W,H,time,ambientDust,stars,hazardWarning,hazards,waveAlert,wave,bossCinematics,bossIntro,orbs,hostileBullets,bullets,player,upgrades,foes,impactRings,particles,cosmeticCatalog,metaData,dashTimer,invuln,flash})});
 const runtimeDebug=new URLSearchParams(location.search).has('debug');
 let debugPanel=null,debugFrames=0,debugLastPaint=0,debugStage='idle';
+function ensureRuntimePanel(){
+ if(!runtimeDebug||debugPanel)return;
+ debugPanel=document.createElement('pre');debugPanel.id='runtime-diagnostic';
+ debugPanel.style.cssText='position:fixed;z-index:2147483647;left:6px;right:6px;bottom:6px;max-height:38vh;overflow:auto;margin:0;padding:10px;background:#07111fee;color:#8df7ff;border:1px solid #35d9ff;border-radius:8px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none';
+ debugPanel.textContent='NEON RIFT DEBUG · INITIALIZING\\nThe diagnostic panel is active. Start a run to capture enemy/combat state.';
+ document.body.appendChild(debugPanel);
+}
 function runtimeDiagnostic(error,stage){
  if(!runtimeDebug)return;
- if(!debugPanel){debugPanel=document.createElement('pre');debugPanel.id='runtime-diagnostic';debugPanel.style.cssText='position:fixed;z-index:2147483647;left:6px;right:6px;bottom:6px;max-height:38vh;overflow:auto;margin:0;padding:10px;background:#180b12ed;color:#ffb8c7;border:1px solid #ff547e;border-radius:8px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none';document.body.appendChild(debugPanel)}
- debugPanel.textContent='NEON RIFT DEBUG\\nSTAGE: '+stage+'\\nWAVE: '+wave+'  ENEMIES: '+foes.length+'\\nTIME: '+time.toFixed(2)+'s\\nERROR: '+String(error&&error.stack||error);
+ ensureRuntimePanel();
+ debugPanel.style.background='#180b12ed';debugPanel.style.color='#ffb8c7';debugPanel.style.borderColor='#ff547e';
+ debugPanel.textContent='NEON RIFT DEBUG · ERROR\\nSTAGE: '+stage+'\\nWAVE: '+wave+'  ENEMIES: '+foes.length+'\\nTIME: '+time.toFixed(2)+'s\\nERROR: '+String(error&&error.stack||error);
 }
 if(runtimeDebug){
+ ensureRuntimePanel();
  window.addEventListener('error',event=>runtimeDiagnostic(event.error||event.message,'window.error'));
  window.addEventListener('unhandledrejection',event=>runtimeDiagnostic(event.reason,'unhandledrejection'));
 }
