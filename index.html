@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111a19"><title>Zeka Base</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a19;font-family:system-ui,Arial;color:#f5f0df;touch-action:none}canvas{display:block}#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;gap:8px;padding:12px}.pill{background:#172522df;border:1px solid #65776b;border-radius:13px;padding:8px 12px;font-weight:800;box-shadow:0 4px 14px #0006}.title{font-size:15px;letter-spacing:1px;color:#d5dfbd}.small{font-size:11px;color:#aebca8;font-weight:600}.bottom{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px}.stick{width:116px;height:116px;border:2px solid #b8c7a466;background:#263a32aa;border-radius:50%;pointer-events:auto;position:relative;touch-action:none}.knob{width:48px;height:48px;border-radius:50%;background:#d7d3b9;border:3px solid #667b63;position:absolute;left:32px;top:32px;box-shadow:0 3px 10px #0008}.action{pointer-events:auto;background:#d9c99a;color:#263128;border:0;border-radius:13px;padding:12px 15px;font-weight:900;box-shadow:0 4px 0 #82734e;max-width:150px}.action:disabled{opacity:.45}.right{display:flex;flex-direction:column;gap:10px;align-items:end}.panel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,360px);background:#17231ff2;border:1px solid #82917b;border-radius:18px;padding:18px;box-shadow:0 15px 50px #000b;display:none}.panel h2{margin:0 0 8px;color:#e3d4a9}.panel p{color:#c2cbb8;font-size:13px}.panel button{width:100%;margin-top:9px}.hint{position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;color:#d6dfc3;background:#14211dcc;padding:7px 12px;border-radius:12px;white-space:nowrap}.health{height:7px;background:#482d2b;border-radius:8px;overflow:hidden;margin-top:5px}.health span{display:block;height:100%;background:#8bbd73;width:100%}@media(min-width:700px){.stick{width:130px;height:130px}.knob{left:38px;top:38px}}
+</style>
+</head>
+<body><div id="game"></div><div id="hud">
+<div class="top"><div class="pill"><div class="title">ZEKA BASE</div><div class="small">SURVIVOR OUTPOST</div></div><div class="pill">🔩 <span id="iron">0</span></div><div class="pill">WAVE <span id="wave">1</span></div></div>
+<div class="hint" id="hint">Move to collect scrap · Auto-club nearby zombies</div>
+<div class="bottom"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="right"><button class="action" id="baseBtn">🏚️ BASE</button><div class="pill">❤️ <span id="hp">100</span></div></div></div>
+<div class="panel" id="panel"><h2 id="panelTitle">Base workshop</h2><p id="panelText">Spend scrap to improve your club or expand the outpost.</p><button class="action" id="upgradeBtn">Upgrade club · 5 🔩</button><button class="action" id="expandBtn">Expand base · 12 🔩</button><button class="action" id="closeBtn">Close</button></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa89a);scene.fog=new THREE.Fog(0x9aa89a,24,58);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,120);camera.position.set(12,17,19);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdde8d4,0x465044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-8,15,9);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x65765d));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(70,35,0x77866a,0x718064);grid.position.y=.015;scene.add(grid);
+function box(parent,x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,x,y,z,rt,rb,h,color){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,8),mat(color));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+const base=new THREE.Group();scene.add(base);box(base,0,.65,0,5,1.3,4,0x75654d);box(base,0,1.55,0,5.4,.35,4.4,0x4c5140);box(base,0,1.15,2.06,1.5,.95,.15,0x3d493b);box(base,-1.35,2.25,-.6,.16,1.4,.16,0x9b8d69);box(base,1.35,2.25,-.6,.16,1.4,.16,0x9b8d69);box(base,0,3,-.6,2.9,.18,.18,0x9b8d69);
+const workshop=new THREE.Group();workshop.position.set(4,0,-1);scene.add(workshop);box(workshop,0,.5,0,2.2,1,1.8,0x76634b);box(workshop,0,1.12,0,2.35,.25,1.95,0x9a7651);const sign=box(workshop,0,1.75,-.95,1.5,.65,.12,0xd3b879);
+const player=new THREE.Group();scene.add(player);cylinder(player,0,.62,0,.34,.4,1.15,0x435f70);const head=cylinder(player,0,1.38,0,.25,.25,.42,0xc5a47e);box(player,0,.72,.39,.13,.58,.16,0x493a2d); // club
+const club= new THREE.Group();club.position.set(.42,.86,.12);player.add(club);const handle=cylinder(club,0,.28,0,.055,.055,.58,0x795333);handle.rotation.z=-.25;const headClub=box(club,0,.62,0,.2,.23,.24,0x51483d);
+function makeZombie(){const g=new THREE.Group();cylinder(g,0,.58,0,.34,.38,1.05,0x657b58);cylinder(g,0,1.28,0,.25,.26,.38,0x8c9a71);box(g,-.42,.7,0,.18,.65,.18,0x6d805b);box(g,.42,.7,0,.18,.65,.18,0x6d805b);box(g,-.17,.1,0,.2,.35,.22,0x42483c);box(g,.17,.1,0,.2,.35,.22,0x42483c);const eyes=mat(0xe3bd69);for(const x of [-.09,.09]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),eyes);e.position.set(x,1.32,.22);g.add(e)}g.userData.hp=2;return g}
+const zombies=[],scraps=[];let iron=0,wave=1,kills=0,clubLevel=1,baseLevel=1,hp=100,spawn=0,attack=0,dead=false;
+function spawnZombie(){if(zombies.length>=16)return;const a=Math.random()*Math.PI*2,r=11+Math.random()*5,g=makeZombie();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);zombies.push(g)}
+function dropScrap(p){const g=new THREE.Group();const m=box(g,0,.12,0,.28,.12,.18,0xaeb7b8);m.rotation.y=Math.random()*2;g.position.copy(p);g.position.y=0;scene.add(g);scraps.push(g)}
+function sync(){document.querySelector('#iron').textContent=iron;document.querySelector('#wave').textContent=wave;document.querySelector('#hp').textContent=Math.max(0,Math.ceil(hp))}
+for(let i=0;i<4;i++)spawnZombie();
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let move={x:0,y:0},drag=false;
+function pointer(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,L=Math.hypot(dx,dy),max=43;if(L>max){dx=dx/L*max;dy=dy/L*max}move.x=dx/max;move.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{drag=true;stick.setPointerCapture(e.pointerId);pointer(e)});stick.addEventListener('pointermove',e=>{if(drag)pointer(e)});function end(){drag=false;move={x:0,y:0};knob.style.transform=''}stick.addEventListener('pointerup',end);stick.addEventListener('pointercancel',end);
+const panel=document.querySelector('#panel');document.querySelector('#baseBtn').onclick=()=>panel.style.display='block';document.querySelector('#closeBtn').onclick=()=>panel.style.display='none';
+const upgradeBtn=document.querySelector('#upgradeBtn'),expandBtn=document.querySelector('#expandBtn');
+function panelUpdate(){upgradeBtn.textContent=`Upgrade club · ${5+(clubLevel-1)*5} 🔩`;expandBtn.textContent=baseLevel<5?`Expand base · ${12+(baseLevel-1)*12} 🔩`:'Base fully expanded';expandBtn.disabled=baseLevel>=5}
+upgradeBtn.onclick=()=>{const cost=5+(clubLevel-1)*5;if(iron<cost)return;iron-=cost;clubLevel++;document.querySelector('#panelText').textContent=`Club level ${clubLevel}: faster hits and stronger damage.`;panelUpdate();sync()};
+expandBtn.onclick=()=>{const cost=12+(baseLevel-1)*12;if(iron<cost||baseLevel>=5)return;iron-=cost;baseLevel++;const s=1+(baseLevel-1)*.18;base.scale.setScalar(s);workshop.position.x=4+(baseLevel-1)*.7;document.querySelector('#panelText').textContent=baseLevel>=5?'The outpost has reached its current maximum size.':'Your single base has grown. A new outer area is now accessible.';panelUpdate();sync()};
+panelUpdate();
+let last=performance.now();function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.04);last=now;if(!dead){const v=new THREE.Vector3(move.x,0,move.y);if(v.lengthSq()>.02){v.normalize();player.position.addScaledVector(v,dt*4.2);player.rotation.y=Math.atan2(v.x,v.z)}player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-17,17);
+spawn-=dt;if(spawn<=0){spawnZombie();spawn=Math.max(1.1,3.8-wave*.12);if(kills>0&&kills%12===0)wave++}
+attack-=dt;let target=null,dist=2.1;for(const z of zombies){const d=z.position.distanceTo(player.position);if(d<dist){dist=d;target=z}}if(target&&attack<=0){attack=.82/Math.min(1.8,1+(clubLevel-1)*.08);club.rotation.x=-.9;setTimeout(()=>club.rotation.x=0,130);target.userData.hp-=clubLevel>=3?2:1;if(target.userData.hp<=0){dropScrap(target.position);scene.remove(target);zombies.splice(zombies.indexOf(target),1);kills++;if(kills%10===0)wave++}}
+for(const z of [...zombies]){const d=z.position.distanceTo(player.position);if(d>1.05){z.position.addScaledVector(player.position.clone().sub(z.position).normalize(),dt*(.85+wave*.025));z.rotation.y=Math.atan2(player.position.x-z.position.x,player.position.z-z.position.z)}else{hp-=dt*7;if(hp<=0){hp=0;dead=true;document.querySelector('#hint').textContent='You were overrun · refresh to restart'}}}
+for(const s of [...scraps]){s.rotation.y+=dt*1.5;if(s.position.distanceTo(player.position)<1.35){scene.remove(s);scraps.splice(scraps.indexOf(s),1);iron++;sync()}}
+camera.position.x=player.position.x+12;camera.position.z=player.position.z+19;camera.lookAt(player.position.x,0,player.position.z);sync()}
+renderer.render(scene,camera)}
+requestAnimationFrame(tick);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
