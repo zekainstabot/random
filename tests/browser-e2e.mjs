@@ -66,7 +66,8 @@ try {
   desktop.on('console', m => { if (m.type() === 'error') failures.push('desktop console: ' + m.text()); });
   desktop.on('crash', () => failures.push('desktop renderer crashed'));
   desktop.on('close', () => { if (!desktopClosing) failures.push('desktop page closed unexpectedly'); });
-  await desktop.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+  await desktop.goto('http://127.0.0.1:4173/?debug=1', { waitUntil: 'load' });
+  check(await desktop.locator('#runtime-diagnostic').isVisible(), 'debug panel is visible before gameplay starts');
   check(await desktop.locator('#menu').isVisible(), 'desktop main menu visible');
   await desktop.locator('#start').click();
   check(await desktop.locator('#tutorial').isVisible(), 'first-run tutorial opens');
