@@ -35,7 +35,7 @@ const bossState={
 };
 ({bossPhaseUpdate,bossVolley,bossDefeat}=createBossSystem(bossState));
 const draw=createRenderer({ctx,rand,clamp,getState:()=>({shake,W,H,time,ambientDust,stars,hazardWarning,hazards,waveAlert,wave,bossCinematics,bossIntro,orbs,hostileBullets,bullets,player,upgrades,foes,impactRings,particles,cosmeticCatalog,metaData,dashTimer,invuln,flash})});
-function loop(now){if(mode!=='playing')return;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
+function loop(now){if(mode!=='playing')return;const mobile=innerWidth<600,frameBudget=mobile?1000/30:1000/60;if(now-last<frameBudget-1){requestAnimationFrame(loop);return}const dt=Math.min((now-last)/1000,mobile?.05:.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
 bindInput({
   canvas,
   getMode:()=>mode,
