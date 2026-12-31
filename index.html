@@ -115,6 +115,24 @@ h1 em{font-style:normal;color:var(--cyan)}
  <div class="panel"><div class="eyebrow">PILOT SIGNAL LOST</div><h1>RIFT <em>ENDED</em></h1><p class="subtitle" id="result">The swarm consumed your ship.</p><button class="primary" id="again">RUN IT BACK</button><div class="meta"><div>FINAL SCORE<b id="final-score">000000</b></div><div>BEST<b id="final-best">000000</b></div></div>
  </div>
 </div>
-<script src="https://cdn.jsdelivr.net/gh/zekainstabot/random@main/game.js"></script>
+<pre id="runtime-diagnostic" aria-live="polite" style="display:none;position:fixed;z-index:2147483647;left:6px;right:6px;bottom:6px;max-height:38vh;overflow:auto;margin:0;padding:10px;background:#07111fee;color:#8df7ff;border:1px solid #35d9ff;border-radius:8px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none"></pre>
+<script>
+(function(){
+ const panel=document.getElementById('runtime-diagnostic');
+ if(!new URLSearchParams(location.search).has('debug'))return;
+ panel.style.display='block';
+ panel.textContent='NEON RIFT DIAGNOSTICS · HTML ACTIVE\\nWaiting for game engine startup...';
+ window.__neonDiag=(stage,detail)=>{
+  panel.style.background='#180b12ed';panel.style.color='#ffb8c7';panel.style.borderColor='#ff547e';
+  panel.textContent='NEON RIFT DIAGNOSTICS\\nSTAGE: '+stage+'\\nDETAIL: '+String(detail&&detail.stack||detail||'Unknown error');
+ };
+ window.addEventListener('error',event=>{
+  if(event.target&&event.target!==window){window.__neonDiag('RESOURCE LOAD ERROR',event.target.src||event.target.href||event.target.tagName);return}
+  window.__neonDiag('JAVASCRIPT ERROR',event.error||event.message);
+ },true);
+ window.addEventListener('unhandledrejection',event=>window.__neonDiag('UNHANDLED PROMISE',event.reason));
+})();
+</script>
+<script src="./game.js?v=local-20261231" onerror="window.__neonDiag&&window.__neonDiag('GAME SCRIPT FAILED TO LOAD',this.src)"></script>
 </body>
 </html>
