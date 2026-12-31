@@ -16,18 +16,17 @@ for (const name of mirroredModules) {
   }
 }
 const coreSource = await readFile(resolve(root, 'src/core.js'), 'utf8');
-if (!coreSource.includes("const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');")) throw new Error('Core entry must import the native storage module.');
-if (!coreSource.includes("const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');")) throw new Error('Core entry must import the standalone math module.');
-if (!coreSource.includes("const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/catalogs.mjs');")) throw new Error('Core entry must import static progression catalogs.');
-if (!coreSource.includes("const {bindInput}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/input.mjs');")) throw new Error('Core entry must import the independent input module.');
-if (!coreSource.includes("const {createRenderer}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/render.mjs');")) throw new Error('Core entry must import the independent renderer module.');
-if (!coreSource.includes("const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/bosses.mjs');")) throw new Error('Core entry must import the independent boss module.');
-if (!coreSource.includes("const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');")) throw new Error('Core entry must import the independent combat module.');
-if (!coreSource.includes("const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');")) throw new Error('Core entry must import the upgrade catalog module.');
-if (!coreSource.includes("const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');")) throw new Error('Core entry must import the upgrade system module.');
-if (!coreSource.includes("const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');")) throw new Error('Core entry must import the player actions module.');
-if (!coreSource.includes("const {createProgressionSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs');")) throw new Error('Core entry must import the progression module.');
-if (!coreSource.includes("const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');")) throw new Error('Core entry must import the player actions module.');
+if (!coreSource.includes("import('./storage.mjs')")) throw new Error('Core entry must import local storage module.');
+if (!coreSource.includes("import('./math.mjs')")) throw new Error('Core entry must import local math module.');
+if (!coreSource.includes("import('./catalogs.mjs')")) throw new Error('Core entry must import local catalogs module.');
+if (!coreSource.includes("import('./input.mjs')")) throw new Error('Core entry must import local input module.');
+if (!coreSource.includes("import('./render.mjs')")) throw new Error('Core entry must import local render module.');
+if (!coreSource.includes("import('./bosses.mjs')")) throw new Error('Core entry must import local bosses module.');
+if (!coreSource.includes("import('./combat.mjs')")) throw new Error('Core entry must import local combat module.');
+if (!coreSource.includes("import('./upgrade-catalog.mjs')")) throw new Error('Core entry must import local upgrade-catalog module.');
+if (!coreSource.includes("import('./upgrade-system.mjs')")) throw new Error('Core entry must import local upgrade-system module.');
+if (!coreSource.includes("import('./player-actions.mjs')")) throw new Error('Core entry must import local player-actions module.');
+if (!coreSource.includes("import('./progression.mjs')")) throw new Error('Core entry must import local progression module.');
 const bundle = (await Promise.all(modules.map(path => readFile(resolve(root, path), 'utf8')))).join('\n');
 const outputPath = resolve(root, 'game.js');
 if (process.argv.includes('--check')) {
