@@ -46,7 +46,7 @@ function renderSettings(){
 function toggleSetting(key){metaData.settings[key]=!metaData.settings[key];saveMeta();renderSettings();if(key==='sound'&&metaData.settings.sound)playTone(620,.09,'triangle',.04,180)}
 
 loadMeta();if(metaData.claimed.includes('violet-trail')&&!metaData.cosmetics.owned.includes('trail-violet')){metaData.cosmetics.owned.push('trail-violet');saveMeta()}
-function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<600?1:1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);if(player){player.x=clamp(player.x,24,W-24);player.y=clamp(player.y,70,H-45)}stars=Array.from({length:Math.floor(W*H/8500)},()=>({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),p:rand(0,6.28)}));ambientDust=Array.from({length:Math.min(54,Math.max(22,Math.floor(W*H/18000)))},()=>({x:Math.random()*W,y:Math.random()*H,r:rand(.7,1.8),v:rand(5,17),a:rand(.18,.58),p:rand(0,6.28)}))}
+function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<600?1.5:2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);if(player){player.x=clamp(player.x,24,W-24);player.y=clamp(player.y,70,H-45)}stars=Array.from({length:Math.floor(W*H/8500)},()=>({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),p:rand(0,6.28)}));ambientDust=Array.from({length:Math.min(54,Math.max(22,Math.floor(W*H/18000)))},()=>({x:Math.random()*W,y:Math.random()*H,r:rand(.7,1.8),v:rand(5,17),a:rand(.18,.58),p:rand(0,6.28)}))}
 addEventListener('resize',resize,{passive:true});resize();
 function best(){return metaStore.best(window,bestKey,metaData)}
 function toast(s){ui.toast.textContent=s;ui.toast.classList.add('show');toastClock=1.5}
@@ -176,7 +176,7 @@ const bossState={
 };
 ({bossPhaseUpdate,bossVolley,bossDefeat}=createBossSystem(bossState));
 const draw=createRenderer({ctx,rand,clamp,getState:()=>({shake,W,H,time,ambientDust,stars,hazardWarning,hazards,waveAlert,wave,bossCinematics,bossIntro,orbs,hostileBullets,bullets,player,upgrades,foes,impactRings,particles,cosmeticCatalog,metaData,dashTimer,invuln,flash})});
-function loop(now){if(mode!=='playing')return;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
+function loop(now){if(mode!=='playing')return;const mobile=innerWidth<600,frameBudget=mobile?1000/30:1000/60;if(now-last<frameBudget-1){requestAnimationFrame(loop);return}const dt=Math.min((now-last)/1000,mobile?.05:.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
 bindInput({
   canvas,
   getMode:()=>mode,
