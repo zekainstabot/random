@@ -30,7 +30,7 @@ const localGameSource = gameSource
   .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs', './progression.mjs')
   .replace('function loop(now){', 'function loop(now){window.__testGameFrames=(window.__testGameFrames||0)+1;');
 const inlineHtml = html.toString()
-  .replace('<script src="https://cdn.jsdelivr.net/gh/zekainstabot/random@main/game.js"></script>', '<script>\n' + localGameSource + '</script>');
+  .replace('<script src="./game.js?v=local-20261231"></script>', '<script>\n' + localGameSource + '</script>');
 if (inlineHtml === html.toString()) throw new Error('External game script could not be embedded in the E2E fixture');
 // Accelerate only the wave clock in this isolated test fixture so the real boss
 // spawn/combat code can be exercised without a two-minute CI wait.
