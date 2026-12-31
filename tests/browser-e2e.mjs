@@ -28,7 +28,7 @@ const localGameSource = gameSource
   .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs', './upgrade-system.mjs')
   .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs', './player-actions.mjs')
   .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs', './progression.mjs')
-  .replace("function loop(now){window.__testGameFrames=(window.__testGameFrames||0)+1;if(mode!=='playing')return;", "function loop(now){window.__testGameFrames=(window.__testGameFrames||0)+1;if(mode!=='playing')return;");
+  .replace('function loop(now){', 'function loop(now){window.__testGameFrames=(window.__testGameFrames||0)+1;');
 const inlineHtml = html.toString()
   .replace('<script src="https://cdn.jsdelivr.net/gh/zekainstabot/random@main/game.js"></script>', '<script>\n' + localGameSource + '</script>');
 if (inlineHtml === html.toString()) throw new Error('External game script could not be embedded in the E2E fixture');
