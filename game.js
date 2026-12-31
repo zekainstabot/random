@@ -180,10 +180,10 @@ const runtimeDebug=new URLSearchParams(location.search).has('debug');
 let debugPanel=null,debugFrames=0,debugLastPaint=0,debugStage='idle';
 function ensureRuntimePanel(){
  if(!runtimeDebug||debugPanel)return;
- debugPanel=document.createElement('pre');debugPanel.id='runtime-diagnostic';
+ debugPanel=document.getElementById('runtime-diagnostic')||document.createElement('pre');debugPanel.id='runtime-diagnostic';
  debugPanel.style.cssText='position:fixed;z-index:2147483647;left:6px;right:6px;bottom:6px;max-height:38vh;overflow:auto;margin:0;padding:10px;background:#07111fee;color:#8df7ff;border:1px solid #35d9ff;border-radius:8px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none';
  debugPanel.textContent='NEON RIFT DEBUG · INITIALIZING\\nThe diagnostic panel is active. Start a run to capture enemy/combat state.';
- document.body.appendChild(debugPanel);
+ if(!debugPanel.isConnected)document.body.appendChild(debugPanel);
 }
 function runtimeDiagnostic(error,stage){
  if(!runtimeDebug)return;
