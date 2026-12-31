@@ -291,6 +291,30 @@ try {
     const beforeTargetDistance = Math.hypot(touchBefore.x-targetX,touchBefore.y-targetY);
     const afterTargetDistance = Math.hypot(touchAfter.x-targetX,touchAfter.y-targetY);
     check(Math.hypot(touchAfter.x-touchBefore.x,touchAfter.y-touchBefore.y)>2 && afterTargetDistance<beforeTargetDistance, 'mobile touch drag moves the player toward the touch target', JSON.stringify({touchBefore,touchAfter,beforeTargetDistance,afterTargetDistance}));
+
+    // Regression: keep the touch held and steer continuously for 2.4 seconds.
+    // The previous test ended the touch after a single move and could not catch
+    // the reported freeze after roughly one second of gameplay.
+    const frameStart = await mobile.evaluate(() => new Promise(resolve => {
+      let frames = 0;
+      const tick = () => { frames++; if (frames < 90) requestAnimationFrame(tick); else resolve(frames); };
+      requestAnimationFrame(tick);
+    }));
+    const heldX = Math.round(box.x + box.width * .5), heldY = Math.round(box.y + box.height * .55);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: heldX, y: heldY, id: 2 }] });
+    const longBefore = await mobile.evaluate(() => window.__testPlayer());
+    for (let step = 0; step < 36; step++) {
+      const angle = step * Math.PI / 9;
+      const tx = Math.round(box.x + box.width * (.5 + .24 * Math.cos(angle)));
+      const ty = Math.round(box.y + box.height * (.55 + .18 * Math.sin(angle)));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: tx, y: ty, id: 2 }] });
+      await mobile.waitForTimeout(65);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const longAfter = await mobile.evaluate(() => window.__testPlayer());
+    const frameEnd = await mobile.evaluate(() => performance.now());
+    check(Math.hypot(longAfter.x-longBefore.x,longAfter.y-longBefore.y)>35, 'mobile continuous touch movement remains responsive for 2.4 seconds', JSON.stringify({longBefore,longAfter,elapsed:Math.round(frameEnd)}));
+    check(longAfter.x>0 && longAfter.y>0, 'mobile game state remains alive after sustained movement');
   }
   await mobile.locator('#dash-button').tap();
   await mobile.waitForTimeout(150);
