@@ -27,6 +27,7 @@ function openProgress(){renderAchievements();s.$('progress').classList.remove('h
 function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderDaily(){const claimed=s.metaData.dailyClaim===localDayKey();s.$('daily-status').textContent=claimed?'Today’s supply has already been collected. Come back tomorrow.':'Your daily supply is ready. Claim it once today.';s.$('daily-collect').disabled=claimed;s.$('daily-collect').textContent=claimed?'ALREADY COLLECTED':'COLLECT +30 CREDITS'}
 function claimDaily(){if(s.metaData.dailyClaim===localDayKey()){renderDaily();return}s.metaData.dailyClaim=localDayKey();s.metaData.credits+=30;s.saveMeta();renderDaily();s.toast('DAILY SUPPLY · +30 CREDITS')}
+function completedMissionCount(){return missionState.filter(m=>m.done).length}
 function recordRun(){
  s.metaData.completedRuns=(s.metaData.completedRuns||0)+1;
  const run={score:Math.floor(score),wave:s.wave};
@@ -34,5 +35,5 @@ function recordRun(){
  s.metaData.bestScore=Math.max(Number(s.metaData.bestScore)||0,score);
 }
 function renderShop(){const list=s.$('store-items');if(!list)return;s.$('store-balance').textContent=s.metaData.credits+' RIFT CREDITS';list.innerHTML='';for(const item of s.cosmeticCatalog){const owned=s.metaData.cosmetics.owned.includes(item.id),equipped=s.metaData.cosmetics[item.type]===item.id;const card=document.createElement('div');card.className='store-item';card.innerHTML='<div class="store-swatch" style="background:'+item.color+';color:'+item.color+'"></div><b>'+item.name+'</b><small>'+item.desc+'</small><button data-cosmetic="'+item.id+'">'+(equipped?'EQUIPPED':owned?'EQUIP':item.cost+' CREDITS')+'</button>';const btn=card.querySelector('button');btn.disabled=equipped;btn.addEventListener('click',()=>{if(owned){s.metaData.cosmetics[item.type]=item.id;s.saveMeta();renderShop();return}if(s.metaData.credits<item.cost){s.toast('NOT ENOUGH RIFT CREDITS');return}s.metaData.credits-=item.cost;s.metaData.cosmetics.owned.push(item.id);s.metaData.cosmetics[item.type]=item.id;s.saveMeta();renderShop();s.toast(item.name+' UNLOCKED')});list.appendChild(card)}}
- return {missionEvent,updateLifetime,selectMissions,renderMissions,openProgress,renderDaily,claimDaily,recordRun,renderShop};
+ return {missionEvent,updateLifetime,selectMissions,renderMissions,completedMissionCount,openProgress,renderDaily,claimDaily,recordRun,renderShop};
 }
