@@ -1,16 +1,16 @@
 (async()=>{
 'use strict';
-const metaStore=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/storage.mjs');
-const {rand,clamp,dist,fmt}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/math.mjs');
-const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/catalogs.mjs');
-const {bindInput}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/input.mjs');
-const {createRenderer}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/render.mjs');
-const {createBossSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/bosses.mjs');
-const {createCombatSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/combat.mjs');
-const {createUpgradeCatalog}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs');
-const {createUpgradeSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs');
-const {createPlayerActions}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs');
-const {createProgressionSystem}=await import('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs');
+const metaStore=await import('./storage.mjs');
+const {rand,clamp,dist,fmt}=await import('./math.mjs');
+const {missionPool,cosmeticCatalog,createAchievementCatalog}=await import('./catalogs.mjs');
+const {bindInput}=await import('./input.mjs');
+const {createRenderer}=await import('./render.mjs');
+const {createBossSystem}=await import('./bosses.mjs');
+const {createCombatSystem}=await import('./combat.mjs');
+const {createUpgradeCatalog}=await import('./upgrade-catalog.mjs');
+const {createUpgradeSystem}=await import('./upgrade-system.mjs');
+const {createPlayerActions}=await import('./player-actions.mjs');
+const {createProgressionSystem}=await import('./progression.mjs');
 let missionEvent,updateLifetime,selectMissions,renderMissions,renderAchievements,completedMissionCount,openProgress,renderDaily,claimDaily,recordRun,renderShop;
 let activateDash,damagePlayer;
 let upgradeAvailable,showUpgrades;
