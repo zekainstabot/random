@@ -27,7 +27,8 @@ const localGameSource = gameSource
   .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-catalog.mjs', './upgrade-catalog.mjs')
   .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/upgrade-system.mjs', './upgrade-system.mjs')
   .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/player-actions.mjs', './player-actions.mjs')
-  .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs', './progression.mjs');
+  .replace('https://cdn.jsdelivr.net/gh/zekainstabot/random@main/progression.mjs', './progression.mjs')
+  .replace("function loop(now){if(mode!=='playing')return;", "function loop(now){window.__testGameFrames=(window.__testGameFrames||0)+1;if(mode!=='playing')return;");
 const inlineHtml = html.toString()
   .replace('<script src="https://cdn.jsdelivr.net/gh/zekainstabot/random@main/game.js"></script>', '<script>\n' + localGameSource + '</script>');
 if (inlineHtml === html.toString()) throw new Error('External game script could not be embedded in the E2E fixture');
@@ -295,11 +296,7 @@ try {
     // Regression: keep the touch held and steer continuously for 2.4 seconds.
     // The previous test ended the touch after a single move and could not catch
     // the reported freeze after roughly one second of gameplay.
-    const frameStart = await mobile.evaluate(() => new Promise(resolve => {
-      let frames = 0;
-      const tick = () => { frames++; if (frames < 90) requestAnimationFrame(tick); else resolve(frames); };
-      requestAnimationFrame(tick);
-    }));
+    const loopBefore = await mobile.evaluate(() => window.__testGameFrames || 0);
     const heldX = Math.round(box.x + box.width * .5), heldY = Math.round(box.y + box.height * .55);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: heldX, y: heldY, id: 2 }] });
     const longBefore = await mobile.evaluate(() => window.__testPlayer());
@@ -312,8 +309,9 @@ try {
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const longAfter = await mobile.evaluate(() => window.__testPlayer());
-    const frameEnd = await mobile.evaluate(() => performance.now());
-    check(Math.hypot(longAfter.x-longBefore.x,longAfter.y-longBefore.y)>35, 'mobile continuous touch movement remains responsive for 2.4 seconds', JSON.stringify({longBefore,longAfter,elapsed:Math.round(frameEnd)}));
+    const loopAfter = await mobile.evaluate(() => window.__testGameFrames || 0);
+    check(loopAfter-loopBefore>45, 'mobile game loop continues for the full 2.4-second touch test', JSON.stringify({loopBefore,loopAfter,frames:loopAfter-loopBefore}));
+    check(Math.hypot(longAfter.x-longBefore.x,longAfter.y-longBefore.y)>35, 'mobile continuous touch movement remains responsive for 2.4 seconds', JSON.stringify({longBefore,longAfter}));
     check(longAfter.x>0 && longAfter.y>0, 'mobile game state remains alive after sustained movement');
   }
   await mobile.locator('#dash-button').tap();
