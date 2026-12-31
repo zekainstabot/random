@@ -5,7 +5,7 @@ function damagePlayer(amount){
  s.killStreak=0;s.streakClock=0;s.$('streak-hud').classList.add('hidden');
  const absorbed=s.upgrades.shields>0;let savedBySecondWind=false;
  if(absorbed){s.upgrades.shields--;if(s.upgrades.evolved.aegisNova){let hits=0;for(const e of s.foes){if(e.hp>0&&s.dist(e,s.player)<135){e.hp-=Math.max(4,s.upgrades.thorns*4);hits++}}s.burst(s.player.x,s.player.y,'#62f5ff',18,155);s.toast('AEGIS NOVA · '+hits+' COUNTER HITS')}}
- else{s.hp-=amount*(1-s.upgrades.armor*.12);if(s.upgrades.secondWind&&s.hp<=0){s.upgrades.secondWind=0;hp=25;savedBySecondWind=true;s.toast('SECOND WIND · 25% HULL')}}
+ else{s.hp-=amount*(1-s.upgrades.armor*.12);if(s.upgrades.secondWind&&s.hp<=0){s.upgrades.secondWind=0;s.hp=25;savedBySecondWind=true;s.toast('SECOND WIND · 25% HULL')}}
  if(s.upgrades.thorns>0){for(const e of s.foes){if(e.hp>0&&s.dist(e,s.player)<e.r+s.player.r+12)e.hp-=s.upgrades.thorns*3}}
  s.invuln=Math.max(s.invuln,savedBySecondWind?2:.7+s.upgrades.phase*.18);
  s.shake=s.metaData.settings.reducedShake?(absorbed?1.5:3):(absorbed?4:9);
