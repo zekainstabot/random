@@ -35,7 +35,34 @@ const bossState={
 };
 ({bossPhaseUpdate,bossVolley,bossDefeat}=createBossSystem(bossState));
 const draw=createRenderer({ctx,rand,clamp,getState:()=>({shake,W,H,time,ambientDust,stars,hazardWarning,hazards,waveAlert,wave,bossCinematics,bossIntro,orbs,hostileBullets,bullets,player,upgrades,foes,impactRings,particles,cosmeticCatalog,metaData,dashTimer,invuln,flash})});
-function loop(now){if(mode!=='playing')return;const mobile=innerWidth<600,frameBudget=mobile?1000/30:1000/60;if(now-last<frameBudget-1){requestAnimationFrame(loop);return}const dt=Math.min((now-last)/1000,mobile?.05:.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
+const runtimeDebug=new URLSearchParams(location.search).has('debug');
+let debugPanel=null,debugFrames=0,debugLastPaint=0,debugStage='idle';
+function runtimeDiagnostic(error,stage){
+ if(!runtimeDebug)return;
+ if(!debugPanel){debugPanel=document.createElement('pre');debugPanel.id='runtime-diagnostic';debugPanel.style.cssText='position:fixed;z-index:2147483647;left:6px;right:6px;bottom:6px;max-height:38vh;overflow:auto;margin:0;padding:10px;background:#180b12ed;color:#ffb8c7;border:1px solid #ff547e;border-radius:8px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none';document.body.appendChild(debugPanel)}
+ debugPanel.textContent='NEON RIFT DEBUG\\nSTAGE: '+stage+'\\nWAVE: '+wave+'  ENEMIES: '+foes.length+'\\nTIME: '+time.toFixed(2)+'s\\nERROR: '+String(error&&error.stack||error);
+}
+if(runtimeDebug){
+ window.addEventListener('error',event=>runtimeDiagnostic(event.error||event.message,'window.error'));
+ window.addEventListener('unhandledrejection',event=>runtimeDiagnostic(event.reason,'unhandledrejection'));
+}
+function loop(now){
+ if(mode!=='playing')return;
+ const mobile=innerWidth<600,frameBudget=mobile?1000/30:1000/60;
+ if(now-last<frameBudget-1){requestAnimationFrame(loop);return}
+ const dt=Math.min((now-last)/1000,mobile?.05:.033);last=now;
+ try{
+  debugStage='update';update(dt);
+  debugStage='draw';draw();
+  debugFrames++;
+  if(runtimeDebug&&now-debugLastPaint>500){
+   debugLastPaint=now;
+   if(!debugPanel){debugPanel=document.createElement('pre');debugPanel.id='runtime-diagnostic';debugPanel.style.cssText='position:fixed;z-index:2147483647;left:6px;right:6px;bottom:6px;margin:0;padding:8px;background:#07111fee;color:#8df7ff;border:1px solid #35d9ff;border-radius:8px;font:12px/1.4 monospace;pointer-events:none';document.body.appendChild(debugPanel)}
+   debugPanel.textContent='NEON RIFT DEBUG · RUNNING\\nFPS target: '+(mobile?30:60)+' · Frames: '+debugFrames+'\\nWave: '+wave+' · Enemies: '+foes.length+'\\nGame time: '+time.toFixed(1)+'s · Last stage: '+debugStage;
+  }
+ }catch(error){runtimeDiagnostic(error,debugStage);if(!runtimeDebug)throw error;return}
+ if(mode==='playing')requestAnimationFrame(loop);
+}
 bindInput({
   canvas,
   getMode:()=>mode,
